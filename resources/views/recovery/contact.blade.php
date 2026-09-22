@@ -26,12 +26,36 @@
             </div>
             @endif
 
-            <div class="grid grid-cols-1 lg:grid-cols-5 gap-12 lg:gap-16">
+            <div class="grid grid-cols-1 lg:grid-cols-5 gap-12 lg:gap-16" x-data="{ agent: '{{ old('agent', '') }}' }">
                 {{-- Contact Form --}}
                 <div class="lg:col-span-3">
                     <h2 class="text-xl font-semibold mb-6">Send us a message</h2>
                     <form action="{{ route('recovery.contact.submit') }}" method="POST" class="space-y-5">
                         @csrf
+
+                        <div>
+                            <span class="block text-sm font-medium text-content mb-3">Who would you like to contact?</span>
+                            <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+                                <label class="relative flex flex-col items-center gap-2 p-3 border rounded-lg cursor-pointer transition-colors text-center"
+                                       :class="agent === '' ? 'border-primary bg-primary/5' : 'border-border-muted hover:border-primary/40'">
+                                    <input type="radio" name="agent" value="" x-model="agent" class="sr-only">
+                                    <span class="flex items-center justify-center w-9 h-9 rounded-full bg-surface-muted text-content-secondary">
+                                        <i data-lucide="inbox" class="w-4 h-4"></i>
+                                    </span>
+                                    <span class="text-xs font-medium text-content">General Enquiry</span>
+                                </label>
+                                @foreach(config('recovery-agents', []) as $key => $agentOption)
+                                <label class="relative flex flex-col items-center gap-2 p-3 border rounded-lg cursor-pointer transition-colors text-center"
+                                       :class="agent === '{{ $key }}' ? 'border-primary bg-primary/5' : 'border-border-muted hover:border-primary/40'">
+                                    <input type="radio" name="agent" value="{{ $key }}" x-model="agent" class="sr-only">
+                                    <span class="flex items-center justify-center w-9 h-9 rounded-full bg-primary/10 text-primary text-sm font-semibold">{{ $agentOption['initials'] }}</span>
+                                    <span class="text-xs font-medium text-content">{{ $agentOption['name'] }}</span>
+                                </label>
+                                @endforeach
+                            </div>
+                            @error('agent') <p class="text-sm text-error mt-1">{{ $message }}</p> @enderror
+                        </div>
+
                         <div class="grid grid-cols-1 sm:grid-cols-2 gap-5">
                             <div>
                                 <label for="contact-name" class="block text-sm font-medium text-content mb-1">Full Name</label>
@@ -115,28 +139,18 @@
                                 <p class="text-sm text-content-secondary mt-1">Our client support agents are available to help with your enquiry.</p>
                             </div>
                         </div>
-                        <div class="space-y-3">
-                            <a href="mailto:david@capital-hedgefunds.com" class="group flex items-center justify-between gap-3 p-4 border border-border-muted rounded-lg hover:border-primary/40 hover:bg-surface-muted transition-colors">
-                                <span>
-                                    <span class="block text-sm font-medium text-content">David</span>
-                                    <span class="block text-sm text-content-secondary group-hover:text-primary transition-colors">david@capital-hedgefunds.com</span>
-                                </span>
-                                <i data-lucide="mail" class="w-4 h-4 text-primary shrink-0"></i>
-                            </a>
-                            <a href="mailto:sarah@capital-hedgefunds.com" class="group flex items-center justify-between gap-3 p-4 border border-border-muted rounded-lg hover:border-primary/40 hover:bg-surface-muted transition-colors">
-                                <span>
-                                    <span class="block text-sm font-medium text-content">Sarah</span>
-                                    <span class="block text-sm text-content-secondary group-hover:text-primary transition-colors">sarah@capital-hedgefunds.com</span>
-                                </span>
-                                <i data-lucide="mail" class="w-4 h-4 text-primary shrink-0"></i>
-                            </a>
-                            <a href="mailto:kevin@capital-hedgefunds.com" class="group flex items-center justify-between gap-3 p-4 border border-border-muted rounded-lg hover:border-primary/40 hover:bg-surface-muted transition-colors">
-                                <span>
-                                    <span class="block text-sm font-medium text-content">Kevin</span>
-                                    <span class="block text-sm text-content-secondary group-hover:text-primary transition-colors">kevin@capital-hedgefunds.com</span>
-                                </span>
-                                <i data-lucide="mail" class="w-4 h-4 text-primary shrink-0"></i>
-                            </a>
+                        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                            @foreach(config('recovery-agents', []) as $key => $agentOption)
+                            <div class="group relative flex flex-col items-center text-center gap-2 p-4 border border-border-muted rounded-lg hover:border-primary/40 hover:bg-surface-muted transition-colors">
+                                <span class="flex items-center justify-center w-10 h-10 rounded-full bg-primary/10 text-primary text-sm font-semibold">{{ $agentOption['initials'] }}</span>
+                                <span class="block text-sm font-medium text-content">{{ $agentOption['name'] }}</span>
+                                <span class="block text-xs text-content-tertiary">{{ $agentOption['role'] }}</span>
+                                <a href="mailto:{{ $agentOption['email'] }}" class="block text-xs text-content-secondary group-hover:text-primary transition-colors break-all">{{ $agentOption['email'] }}</a>
+                                <button type="button" @click="agent = '{{ $key }}'; document.getElementById('contact-name').scrollIntoView({behavior: 'smooth', block: 'center'})" class="mt-1 text-xs font-medium text-primary hover:underline">
+                                    Select in form
+                                </button>
+                            </div>
+                            @endforeach
                         </div>
                     </div>
 

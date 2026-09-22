@@ -4,6 +4,8 @@ namespace App\Http\Controllers;
 
 use Illuminate\Http\Request;
 use App\Models\Settings;
+use App\Mail\ContactFormSubmitted;
+use Illuminate\Support\Facades\Mail;
 
 class RecoveryController extends Controller
 {
@@ -121,16 +123,21 @@ class RecoveryController extends Controller
 
     public function submitContact(Request $request)
     {
+        $agents = config('recovery-agents', []);
+
         $validated = $request->validate([
             'name' => 'required|string|max:255',
             'email' => 'required|email|max:255',
             'phone' => 'nullable|string|max:50',
             'service' => 'nullable|string|max:255',
             'message' => 'required|string|max:5000',
+            'agent' => 'nullable|string|in:' . implode(',', array_keys($agents)),
         ]);
 
-        // TODO: Send email notification
-        // Mail::to('refund@verfins.com')->send(new ContactSubmitted($validated));
+        $agent = $agents[$validated['agent']] ?? null;
+        $recipient = $agent['email'] ?? ($this->settings()->contact_email ?? config('mail.from.address'));
+
+        Mail::to($recipient)->send(new ContactFormSubmitted($validated, $agent));
 
         return back()->with('success', 'Thank you for your message. We will be in touch shortly.');
     }
