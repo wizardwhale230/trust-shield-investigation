@@ -56,6 +56,18 @@
                     <input name="office_address" class="form-control" type="text"
                         value="{{ $settings->office_address }}" placeholder="e.g. 123 Main Street, New York, NY 10001">
                 </div>
+                <div class="form-group col-md-6">
+                    <h5 class="text-{{ $text }}">Email Signature Name</h5>
+                    <input name="email_signature_name" class="form-control" type="text"
+                        value="{{ $settings->email_signature_name ?? '' }}" placeholder="e.g. Alex Morgan">
+                    <small class="text-muted">The name shown at the end of outgoing emails.</small>
+                </div>
+                <div class="form-group col-md-6">
+                    <h5 class="text-{{ $text }}">Email Signature Position</h5>
+                    <input name="email_signature_position" class="form-control" type="text"
+                        value="{{ $settings->email_signature_position ?? '' }}" placeholder="e.g. Client Relations Manager">
+                    <small class="text-muted">The sender’s role or job title.</small>
+                </div>
                  <div class="form-group col-md-6">
                     <h5 class="text-{{ $text }}">Tido  livechat id</h5>
                     <input name="tido" class="form-control " type="text"

@@ -1,17 +1,32 @@
-{{-- Branded footer — site_name / address / contact / year / confidentiality --}}
+{{-- Shared company signature and legal footer for outgoing HTML mail. --}}
 <tr>
 <td>
 <table class="footer" align="center" width="600" cellpadding="0" cellspacing="0" role="presentation">
 <tr>
-<td class="content-cell" align="center">
+<td class="content-cell" align="left">
+@if (!empty($settings) && (!empty($settings->email_signature_name) || !empty($settings->email_signature_position)))
+<p class="firm-meta" style="margin-bottom: 6px">Kind regards,</p>
+@if (!empty($settings->email_signature_name))
+<p class="firm-name" style="margin-bottom: 2px">{{ $settings->email_signature_name }}</p>
+@endif
+@if (!empty($settings->email_signature_position))
+<p class="firm-meta" style="margin-bottom: 10px">{{ $settings->email_signature_position }}</p>
+@endif
+@endif
 <p class="firm-name">{{ $settings->site_name ?? config('app.name') }}</p>
-@if (!empty($settings) && !empty($settings->site_address))
-<p class="firm-meta">{{ $settings->site_address }}</p>
+@if (!empty($settings) && !empty($settings->office_address))
+<p class="firm-meta">{{ $settings->office_address }}</p>
+@endif
+@if (!empty($settings) && !empty($settings->office_phone))
+<p class="firm-meta"><a href="tel:{{ preg_replace('/[^0-9+]/', '', $settings->office_phone) }}">{{ $settings->office_phone }}</a></p>
 @endif
 @if (!empty($settings) && !empty($settings->contact_email))
 <p class="firm-meta">
 <a href="mailto:{{ $settings->contact_email }}">{{ $settings->contact_email }}</a>
 </p>
+@endif
+@if (!empty($settings) && !empty($settings->site_address))
+<p class="firm-meta"><a href="{{ $settings->site_address }}">{{ $settings->site_address }}</a></p>
 @endif
 <hr class="footer-divider">
 <p class="firm-meta">&copy; {{ date('Y') }} {{ $settings->site_name ?? config('app.name') }}. All rights reserved.</p>

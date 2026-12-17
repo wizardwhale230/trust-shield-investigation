@@ -21,7 +21,11 @@
         <link rel="stylesheet" href="{{ asset('dash/css/bootstrap.min.css') }}">
         <link rel="stylesheet" href="{{ asset('dash/css/fonts.min.css') }}">
         @php
-            $theme = $settings->website_theme == 'blue.css' ? 'atlantis.min.css' : $settings->website_theme;
+            $websiteTheme = $settings->website_theme;
+            $availableThemes = ['purpose.css', 'green.css', 'brown.css', 'dark.css'];
+            $theme = $websiteTheme === 'blue.css'
+                ? 'atlantis.min.css'
+                : (in_array($websiteTheme, $availableThemes, true) ? $websiteTheme : 'atlantis.min.css');
         @endphp
         <link rel="stylesheet" href="{{ asset('dash/css/' . $theme) }}">
         <link rel="stylesheet" href="{{ asset('dash/css/customs.css') }}">

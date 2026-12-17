@@ -84,6 +84,8 @@ class AppSettingsController extends Controller
         $this->validate($request, [
             'logo' => 'mimes:jpg,jpeg,png|max:500|image',
             'favicon' => 'mimes:jpg,jpeg,png,ico|max:500',
+            'email_signature_name' => 'nullable|string|max:255',
+            'email_signature_position' => 'nullable|string|max:255',
         ]);
 
         $settings = Settings::where('id', '=', '1')->first();
@@ -125,6 +127,8 @@ class AppSettingsController extends Controller
                 'usertheme' => $request->usertheme,
                 'office_phone' => $request->office_phone,
                 'office_address' => $request->office_address,
+                'email_signature_name' => $request->email_signature_name,
+                'email_signature_position' => $request->email_signature_position,
             ]);
 
         $moreset = SettingsCont::find(1);
