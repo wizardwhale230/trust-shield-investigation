@@ -26,10 +26,18 @@ class SettingsServiceProvider extends ServiceProvider
      */
     public function boot()
     {
+        // Artisan must work before the first settings row is installed.
+        if ($this->app->runningInConsole()) {
+            return;
+        }
+
         $settings = Settings::where('id', '1')->first();
+        if (!$settings) {
+            return;
+        }
+
         $paystack = Paystack::where('id', '1')->first();
         $settings2 = SettingsCont::find(1);
-
 
         if ($settings->install_type == 'Sub-Folder') {
             $urls = explode('/', $settings->site_address);
@@ -39,7 +47,7 @@ class SettingsServiceProvider extends ServiceProvider
         }
 
         // Set configuration values at run time
-        config([
+        $runtimeConfig = [
             'captcha.secret' => $settings->capt_secret,
             'captcha.sitekey' => $settings->capt_sitekey,
             'services.google.client_id' =>  $settings->google_id,
@@ -56,15 +64,19 @@ class SettingsServiceProvider extends ServiceProvider
             'app.timezone' => $settings->timezone,
             'app.name' => $settings->site_name,
             'app.url' => $settings->site_address,
-            'paystack.publicKey' => $paystack->paystack_public_key,
-            'paystack.secretKey' => $paystack->paystack_secret_key,
-            'paystack.paymentUrl' => $paystack->paystack_url,
-            'paystack.merchantEmail' => $paystack->paystack_email,
+            'paystack.publicKey' => $paystack->paystack_public_key ?? null,
+            'paystack.secretKey' => $paystack->paystack_secret_key ?? null,
+            'paystack.paymentUrl' => $paystack->paystack_url ?? null,
+            'paystack.merchantEmail' => $paystack->paystack_email ?? null,
             'livewire.asset_url' => $assetUrl,
-            'flutterwave.publicKey' => $settings2->flw_public_key,
-            'flutterwave.secretKey' => $settings2->flw_secret_key,
-            'flutterwave.secretHash' => $settings2->flw_secret_hash,
-            'services.telegram-bot-api.token' =>  $settings2->telegram_bot_api,
-        ]);
+            'flutterwave.publicKey' => $settings2->flw_public_key ?? null,
+            'flutterwave.secretKey' => $settings2->flw_secret_key ?? null,
+            'flutterwave.secretHash' => $settings2->flw_secret_hash ?? null,
+            'services.telegram-bot-api.token' => $settings2->telegram_bot_api ?? null,
+        ];
+
+        config(array_filter($runtimeConfig, function ($value) {
+            return $value !== null && $value !== '';
+        }));
     }
 }
