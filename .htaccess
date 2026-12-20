@@ -5,6 +5,11 @@
 
     RewriteEngine On
 
+    # The Hostinger Git deployment serves the repository root. Map public asset
+    # URLs back to Laravel's public directory while keeping the app entry point
+    # and source tree in the root directory.
+    RewriteRule ^(assets|css|storage)/(.*)$ public/$1/$2 [L,NC]
+
     # Handle Authorization Header
     RewriteCond %{HTTP:Authorization} .
     RewriteRule .* - [E=HTTP_AUTHORIZATION:%{HTTP:Authorization}]

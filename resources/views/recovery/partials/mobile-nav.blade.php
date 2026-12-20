@@ -2,7 +2,11 @@
 <div x-show="mobileOpen" x-transition:enter="transition ease-out duration-300" x-transition:enter-start="opacity-0" x-transition:enter-end="opacity-100" x-transition:leave="transition ease-in duration-200" x-transition:leave-start="opacity-100" x-transition:leave-end="opacity-0" class="fixed inset-0 z-50 bg-content/50 lg:hidden" @click="mobileOpen = false" x-cloak></div>
 <div x-show="mobileOpen" x-transition:enter="transition ease-out duration-300" x-transition:enter-start="translate-x-full" x-transition:enter-end="translate-x-0" x-transition:leave="transition ease-in duration-200" x-transition:leave-start="translate-x-0" x-transition:leave-end="translate-x-full" class="fixed top-0 right-0 z-50 w-full max-w-sm h-full bg-surface shadow-lg overflow-y-auto lg:hidden" x-cloak>
     <div class="flex items-center justify-between p-4 border-b border-border">
-        <img src="alt="{{ $settings->site_name  }}"" alt="{{ $settings->site_name  }}" class="h-8 w-auto">
+        @if (!empty($settings->logo))
+            <img src="{{ asset('storage/' . $settings->logo) }}" alt="{{ $settings->site_name }}" class="h-8 w-auto object-contain">
+        @else
+            <span class="font-heading text-lg font-semibold text-primary">{{ $settings->site_name }}</span>
+        @endif
         <button @click="mobileOpen = false" class="p-2 text-content-secondary hover:text-content rounded-md" aria-label="Close menu">
             <i data-lucide="x" class="w-5 h-5"></i>
         </button>

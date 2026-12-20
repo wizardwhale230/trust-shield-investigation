@@ -2,8 +2,14 @@
 
 $root = dirname(__DIR__);
 
-foreach (['dash', 'themes'] as $directory) {
-    $target = $root . DIRECTORY_SEPARATOR . $directory;
+$links = [
+    'dash' => ['target' => $root . DIRECTORY_SEPARATOR . 'dash', 'relative' => '../dash'],
+    'themes' => ['target' => $root . DIRECTORY_SEPARATOR . 'themes', 'relative' => '../themes'],
+    'storage' => ['target' => $root . DIRECTORY_SEPARATOR . 'storage' . DIRECTORY_SEPARATOR . 'app' . DIRECTORY_SEPARATOR . 'public', 'relative' => '../storage/app/public'],
+];
+
+foreach ($links as $directory => $asset) {
+    $target = $asset['target'];
     $link = $root . DIRECTORY_SEPARATOR . 'public' . DIRECTORY_SEPARATOR . $directory;
 
     if (!is_dir($target)) {
@@ -34,7 +40,7 @@ foreach (['dash', 'themes'] as $directory) {
         continue;
     }
 
-    if (!symlink('../' . $directory, $link)) {
+    if (!symlink($asset['relative'], $link)) {
         fwrite(STDERR, "Could not create public/{$directory} symlink.\n");
         exit(1);
     }

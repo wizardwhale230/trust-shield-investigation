@@ -15,6 +15,4 @@ Open Dashboard
 @endcomponent
 @endif
 
-Regards,<br>
-**{{ $settings->site_name ?? config('app.name') }} Legal Team**
 @endcomponent

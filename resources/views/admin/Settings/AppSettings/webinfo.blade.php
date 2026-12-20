@@ -50,23 +50,25 @@
                     <h5 class="text-{{ $text }}">Office Phone Number</h5>
                     <input name="office_phone" class="form-control" type="text"
                         value="{{ $settings->office_phone }}" placeholder="e.g. +1 (800) 555-0100">
+                    <small class="text-muted">Shown in company email signatures.</small>
                 </div>
                 <div class="form-group col-md-6">
                     <h5 class="text-{{ $text }}">Office Address</h5>
                     <input name="office_address" class="form-control" type="text"
                         value="{{ $settings->office_address }}" placeholder="e.g. 123 Main Street, New York, NY 10001">
+                    <small class="text-muted">Shown in company email signatures. Enter the verified business address.</small>
                 </div>
                 <div class="form-group col-md-6">
                     <h5 class="text-{{ $text }}">Email Signature Name</h5>
                     <input name="email_signature_name" class="form-control" type="text"
                         value="{{ $settings->email_signature_name ?? '' }}" placeholder="e.g. Alex Morgan">
-                    <small class="text-muted">The name shown at the end of outgoing emails.</small>
+                    <small class="text-muted">Used as a fallback sender name. David, Kevin and Sarah use their own names when their mailbox is selected as Email From.</small>
                 </div>
                 <div class="form-group col-md-6">
-                    <h5 class="text-{{ $text }}">Email Signature Position</h5>
+                    <h5 class="text-{{ $text }}">Default Email Signature Position</h5>
                     <input name="email_signature_position" class="form-control" type="text"
                         value="{{ $settings->email_signature_position ?? '' }}" placeholder="e.g. Client Relations Manager">
-                    <small class="text-muted">The sender’s role or job title.</small>
+                    <small class="text-muted">Used for Kevin and Sarah. David’s position is set to Senior Executive.</small>
                 </div>
                  <div class="form-group col-md-6">
                     <h5 class="text-{{ $text }}">Tido  livechat id</h5>
@@ -119,6 +121,7 @@
                 <div class="form-group col-md-6">
                     <h5 class="text-{{ $text }}">Logo (Recommended size; max width, 200px and max height
                         100px.)</h5>
+                    <small class="d-block text-muted mb-2">This logo appears in the header of outgoing HTML emails.</small>
                     <input name="logo" class="form-control " type="file">
                     <div class="text-center border p-2 mt-2 rounded-none">
                         <img src="{{ asset('storage/' . $settings->logo) }}" alt=""

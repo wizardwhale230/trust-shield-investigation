@@ -179,3 +179,34 @@
 .red .price-button:hover {
     background: #f23c3c;
 }
+.sidebar .nav > .nav-item > a p {
+    min-width: 0;
+    white-space: normal !important;
+    overflow: visible !important;
+    overflow-wrap: anywhere;
+    text-overflow: clip !important;
+    line-height: 1.35;
+}
+
+.sidebar .nav .nav-collapse .sub-item {
+    white-space: normal;
+    overflow-wrap: anywhere;
+    line-height: 1.35;
+}
+
+.sidebar .nav > .nav-item > a:focus-visible,
+.sidebar .nav .nav-collapse a:focus-visible {
+    outline: 2px solid #6d5dfc;
+    outline-offset: 2px;
+}
+
+.main-panel,
+.main-panel .content,
+.main-panel .page-inner {
+    min-width: 0;
+}
+
+.main-panel .table-responsive {
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+}

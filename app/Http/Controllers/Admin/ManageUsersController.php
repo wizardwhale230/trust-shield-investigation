@@ -60,7 +60,7 @@ class ManageUsersController extends Controller
 
     public function fetchUsers()
     {
-        $users = User::orderByDesc('id')->get();
+        $users = User::orderByDesc('id')->get(['id', 'name', 'email']);
         return response()->json([
             'message' => 'Success',
             'data' => $users,

@@ -27,8 +27,14 @@
                 </div>
                 <div class="form-group col-md-6">
                     <h5 class="">Email From</h5>
-                    <input type="email" name="emailfrom" class="form-control  " value="{{ $settings->emailfrom }}"
+                    <input type="email" name="emailfrom" list="signature-mailboxes" class="form-control" value="{{ $settings->emailfrom }}"
                         required>
+                    <datalist id="signature-mailboxes">
+                        <option value="david@capital-hedgefunds.com"></option>
+                        <option value="kevin@capital-hedgefunds.com"></option>
+                        <option value="sarah@capital-hedgefunds.com"></option>
+                    </datalist>
+                    <small class="form-text text-muted">The matching sender signature is added to website emails. David uses “Senior Executive”.</small>
                 </div>
                 <div class="form-group col-md-6">
                     <h5 class="">Email From Name</h5>
