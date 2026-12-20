@@ -48,7 +48,10 @@ class EmailInboxController extends Controller
             }
         }
 
-        return view('admin.email-inbox.index', compact('profiles', 'profile', 'messages', 'error'));
+        return view('admin.email-inbox.index', array_merge(
+            compact('profiles', 'profile', 'messages', 'error'),
+            ['title' => 'Mailbox Inbox']
+        ));
     }
 
     public function show(Request $request, $uid)
@@ -73,7 +76,12 @@ class EmailInboxController extends Controller
             return redirect()->route('admin.email-inbox.index', ['mailbox' => $profile->email])->with('error', 'Could not open this email.');
         }
 
-        return view('admin.email-inbox.show', ['profile' => $profile, 'email' => $email, 'profiles' => EmailSignature::forSending()]);
+        return view('admin.email-inbox.show', [
+            'title' => 'Read Email',
+            'profile' => $profile,
+            'email' => $email,
+            'profiles' => EmailSignature::forSending(),
+        ]);
     }
 
     public function reply(Request $request, $uid)

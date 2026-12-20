@@ -25,9 +25,13 @@ if (Auth('admin')->User()->dashboard_style == 'light') {
                                 {{ Auth('admin')->User()->lastName }}!</h5>
                         </div>
                         @if (Auth('admin')->User()->type == 'Super Admin' || Auth('admin')->User()->type == 'Admin')
-                            <div class="py-2 ml-md-auto py-md-0">
-                                <a href="{{ route('admin.cases') }}" class="mr-2 btn btn-primary btn-border ">Recovery Cases</a>
-                                <a href="{{ route('manageusers') }}" class="btn btn-secondary ">Users</a>
+                            <div class="d-flex flex-wrap py-2 ml-md-auto py-md-0" style="gap: 8px">
+                                <a href="{{ route('adduser') }}" class="btn btn-light"><i class="fas fa-user-plus mr-1"></i> New Client</a>
+                                <a href="{{ route('admin.cases') }}" class="btn btn-light"><i class="fas fa-folder-open mr-1"></i> Recovery Cases</a>
+                                <a href="{{ route('admin.email-inbox.index') }}" class="btn btn-light"><i class="fas fa-inbox mr-1"></i> Mailbox Inbox</a>
+                                <a href="{{ route('kyc') }}" class="btn btn-light"><i class="fas fa-user-check mr-1"></i> Review KYC</a>
+                                <a href="{{ route('mdeposits') }}" class="btn btn-light"><i class="fas fa-download mr-1"></i> Deposits</a>
+                                <a href="{{ route('mwithdrawals') }}" class="btn btn-light"><i class="fas fa-upload mr-1"></i> Withdrawals</a>
                             </div>
                         @endif
 
