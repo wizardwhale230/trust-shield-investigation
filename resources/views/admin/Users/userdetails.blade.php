@@ -243,3 +243,15 @@ if (Auth('admin')->User()->dashboard_style == 'light') {
         </div>
         @include('admin.Users.users_actions')
     @endsection
+
+    @section('scripts')
+        @parent
+        <script>
+            $(function () {
+                var actionModal = window.location.hash;
+                if (['#edituser', '#topupModal', '#assignCaseModal', '#sendmailtooneuserModal'].indexOf(actionModal) !== -1) {
+                    $(actionModal).modal('show');
+                }
+            });
+        </script>
+    @endsection

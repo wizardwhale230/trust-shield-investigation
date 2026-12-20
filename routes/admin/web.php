@@ -121,14 +121,14 @@ Route::middleware(['isadmin', '2fa', 'client.communications'])->prefix('admin')-
         Route::get('dashboard/clear-activity/{id}', 'clearactivity')->name('clearactivity');
         Route::get('dashboard/add-referral/{id}', 'showUsers')->name('showusers');
         Route::post('dashboard/add-referral', 'addReferral')->name('addref');
-        Route::get('dashboard/switchuser/{id}', 'switchuser');
+        Route::get('dashboard/switchuser/{id}', 'switchuser')->name('switchuser');
         Route::get('dashboard/clearacct/{id}', 'clearacct')->name('clearacct');
         Route::post('dashboard/saveuser', 'saveuser')->name('createuser');
         Route::get('dashboard/user-details/{id}', 'viewuser')->name('viewuser');
         Route::get('dashboard/email-verify/{id}', 'emailverify')->name('emailverify');
-        Route::get('dashboard/uublock/{id}', 'ublock');
-        Route::get('dashboard/uunblock/{id}', 'unblock');
-        Route::get('dashboard/delsystemuser/{id}', 'delsystemuser');
+        Route::get('dashboard/uublock/{id}', 'ublock')->name('blockuser');
+        Route::get('dashboard/uunblock/{id}', 'unblock')->name('unblockuser');
+        Route::get('dashboard/delsystemuser/{id}', 'delsystemuser')->name('delsystemuser');
         Route::get('dashboard/usertrademode/{id}/{action}', 'usertrademode');
         Route::get('dashboard/upgrade/{id}/{action}', 'upgrade');
         Route::post('dashboard/sendmailtoall', 'sendmailtoall')->name('sendmailtoall');

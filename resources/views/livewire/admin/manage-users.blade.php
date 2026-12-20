@@ -122,10 +122,39 @@
                                                         {{ $user->created_at->diffForHumans() }}
                                                     </td>
                                                     <td>
-                                                        <a class='btn btn-secondary btn-sm'
-                                                            href="{{ route('viewuser', $user->id) }}" role='button'>
-                                                            Manage
-                                                        </a>
+                                                        <div class="d-flex flex-wrap align-items-center" style="gap: 6px">
+                                                            <a class="btn btn-primary btn-sm"
+                                                                href="{{ route('viewuser', $user->id) }}" role="button">
+                                                                <i class="fas fa-user-cog mr-1"></i> Manage
+                                                            </a>
+                                                            <div class="btn-group">
+                                                                <button type="button" class="btn btn-outline-secondary btn-sm dropdown-toggle"
+                                                                    data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
+                                                                    More actions
+                                                                </button>
+                                                                <div class="dropdown-menu dropdown-menu-right">
+                                                                    <a class="dropdown-item" href="{{ route('viewuser', $user->id) }}">View profile &amp; account tools</a>
+                                                                    <a class="dropdown-item" href="{{ route('viewuser', $user->id) }}#edituser">Edit client</a>
+                                                                    <a class="dropdown-item" href="{{ route('viewuser', $user->id) }}#assignCaseModal">Assign case</a>
+                                                                    <a class="dropdown-item" href="{{ route('viewuser', $user->id) }}#topupModal">Adjust available balance</a>
+                                                                    <a class="dropdown-item" href="{{ route('viewuser', $user->id) }}#sendmailtooneuserModal">Send email</a>
+                                                                    <a class="dropdown-item" href="{{ route('loginactivity', $user->id) }}">Login activity</a>
+                                                                    @if (empty($user->email_verified_at))
+                                                                        <a class="dropdown-item" href="{{ route('emailverify', $user->id) }}" onclick="return confirm('Mark this email address as verified?')">Verify email</a>
+                                                                    @endif
+                                                                    @if ($user->status === 'blocked')
+                                                                        <a class="dropdown-item" href="{{ route('unblockuser', $user->id) }}" onclick="return confirm('Unblock this client?')">Unblock client</a>
+                                                                    @else
+                                                                        <a class="dropdown-item" href="{{ route('blockuser', $user->id) }}" onclick="return confirm('Block this client from signing in?')">Block client</a>
+                                                                    @endif
+                                                                    <div class="dropdown-divider"></div>
+                                                                    <a class="dropdown-item" href="{{ route('resetpswd', $user->id) }}" onclick="return confirm('Reset this client password?')">Reset password</a>
+                                                                    <a class="dropdown-item" href="{{ route('switchuser', $user->id) }}" onclick="return confirm('Open the client account as this user?')">Login as client</a>
+                                                                    <a class="dropdown-item text-warning" href="{{ route('clearacct', $user->id) }}" onclick="return confirm('Clear this client account balance and related deposit and withdrawal records?')">Clear account</a>
+                                                                    <a class="dropdown-item text-danger" href="{{ route('delsystemuser', $user->id) }}" onclick="return confirm('Permanently delete this client and related case records? This cannot be undone.')">Delete client</a>
+                                                                </div>
+                                                            </div>
+                                                        </div>
                                                     </td>
                                                 </tr>
                                             @empty
