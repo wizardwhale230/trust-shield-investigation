@@ -40,6 +40,8 @@ class SettingsServiceProvider extends ServiceProvider
         $paystack = Paystack::where('id', '1')->first();
         $settings2 = SettingsCont::find(1);
         $senderProfile = EmailSignature::forAddress($settings->emailfrom);
+        $smtpUsername = $senderProfile ? $senderProfile->smtp_username : null;
+        $smtpPassword = $senderProfile ? $senderProfile->smtp_password : null;
 
         if ($settings->install_type == 'Sub-Folder') {
             $urls = explode('/', $settings->site_address);
@@ -58,8 +60,8 @@ class SettingsServiceProvider extends ServiceProvider
             'mail.mailers.smtp.host' =>  $settings->smtp_host,
             'mail.mailers.smtp.port' =>  $settings->smtp_port,
             'mail.mailers.smtp.encryption' =>  $settings->smtp_encrypt,
-            'mail.mailers.smtp.username' =>  $senderProfile->smtp_username ?: $settings->smtp_user,
-            'mail.mailers.smtp.password' =>  $senderProfile->smtp_password ?: $settings->smtp_password,
+            'mail.mailers.smtp.username' =>  $smtpUsername ?: $settings->smtp_user,
+            'mail.mailers.smtp.password' =>  $smtpPassword ?: $settings->smtp_password,
             'mail.default' => $settings->mail_server,
             'mail.from.address' => $settings->emailfrom,
             'mail.from.name' => $settings->emailfromname,
