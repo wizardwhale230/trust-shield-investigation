@@ -123,6 +123,17 @@
                  <p class="">This message will be sent to {{ $user->name }}</p>
                  <form style="padding:3px;" role="form" method="post" action="{{ route('sendmailtooneuser') }}">
                      @csrf
+                     <div class="form-group">
+                         <label for="single-email-sender">Send from</label>
+                         <select id="single-email-sender" name="from_email" class="form-control" required>
+                             @foreach ($emailSignatures as $signature)
+                                 <option value="{{ $signature->email }}"
+                                     {{ strtolower($signature->email) === strtolower($settings->emailfrom ?? '') ? 'selected' : '' }}>
+                                     {{ $signature->name }} — {{ $signature->email }}
+                                 </option>
+                             @endforeach
+                         </select>
+                     </div>
                      <div class=" form-group">
                          <input type="text" name="subject" class="form-control  " placeholder="Subject" required>
                      </div>

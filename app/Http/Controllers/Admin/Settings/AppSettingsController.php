@@ -6,8 +6,10 @@ use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
 use App\Models\Settings;
 use App\Models\SettingsCont;
+use App\Models\EmailSignature;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Facades\Schema;
 
 class AppSettingsController extends Controller
 {
@@ -23,6 +25,7 @@ class AppSettingsController extends Controller
             'currencies' => $currencies,
             'timezone' => config('app.timezone'),
             'settings' => Settings::where('id', '=', '1')->first(),
+            'emailSignatures' => EmailSignature::forSending(),
         ]);
     }
     
@@ -174,6 +177,15 @@ class AppSettingsController extends Controller
     // Update email preference
     public function updateemail(Request $request)
     {
+        $request->validate([
+            'email_signatures' => 'nullable|array',
+            'email_signatures.*.email' => 'required|email|max:255',
+            'email_signatures.*.name' => 'required|string|max:255',
+            'email_signatures.*.position' => 'nullable|string|max:255',
+            'email_signatures.*.smtp_username' => 'nullable|string|max:255',
+            'email_signatures.*.smtp_password' => 'nullable|string|max:1000',
+        ]);
+
         Settings::where('id', ' 1')
             ->update([
                 'mail_server' => $request['server'],
@@ -190,6 +202,24 @@ class AppSettingsController extends Controller
                 'capt_secret' => $request['capt_secret'],
                 'capt_sitekey' => $request['capt_sitekey'],
             ]);
+
+        if (Schema::hasTable('email_signatures')) {
+            foreach ($request->input('email_signatures', []) as $profileData) {
+                $profile = EmailSignature::where('email', strtolower(trim($profileData['email'])))->first();
+                if (!$profile) {
+                    continue;
+                }
+
+                $profile->name = $profileData['name'];
+                $profile->position = $profileData['position'] ?? null;
+                $profile->smtp_username = $profileData['smtp_username'] ?? null;
+                if (!empty($profileData['smtp_password'])) {
+                    $profile->smtp_password = $profileData['smtp_password'];
+                }
+                $profile->save();
+            }
+        }
+
         return response()->json(['status' => 200, 'success' => 'Settings Saved successfully']);
         //return redirect()->back()->with('message', 'Action Sucessful');
     }

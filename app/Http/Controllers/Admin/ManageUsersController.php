@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
 use App\Models\User;
 use App\Models\Settings;
+use App\Models\EmailSignature;
 use App\Models\Plans;
 use App\Models\Agent;
 use App\Models\User_plans;
@@ -360,43 +361,78 @@ class ManageUsersController extends Controller
     //Send mail to one user
     public function sendmailtooneuser(Request $request)
     {
+        $request->validate([
+            'subject' => 'required|string|max:255',
+            'message' => 'required|string',
+            'from_email' => 'nullable|email|max:255',
+        ]);
 
         $mailduser = User::where('id', $request->user_id)->first();
-        SafeMail::send(fn() => Mail::to($mailduser->email)->send(new NewNotification($request->message, $request->subject, $mailduser->name)), ['user_id' => $mailduser->id]);
+        $senderEmail = $request->input('from_email');
+        if ($senderEmail && !EmailSignature::forAddress($senderEmail)) {
+            return redirect()->back()->withInput()->withErrors(['from_email' => 'Select an active sender mailbox.']);
+        }
+
+        SafeMail::send(fn() => Mail::to($mailduser->email)->send(new NewNotification(
+            $request->message,
+            $request->subject,
+            $mailduser->name,
+            null,
+            null,
+            null,
+            $senderEmail
+        )), ['user_id' => $mailduser->id]);
         return redirect()->back()->with('success', 'Your message was sent successfully!');
     }
 
     // Send Mail to all users
     public function sendmailtoall(Request $request)
     {
+        $request->validate([
+            'category' => 'required|in:All,No active plans,No deposit,Select Users',
+            'from_email' => 'required|email|max:255',
+            'subject' => 'required|string|max:255',
+            'message' => 'required|string',
+            'users' => 'required_if:category,Select Users|array',
+            'users.*' => 'integer',
+        ]);
+
+        $senderProfile = EmailSignature::forAddress($request->from_email);
+        if (!$senderProfile || !$senderProfile->is_active) {
+            return redirect()->back()->withInput()->withErrors([
+                'from_email' => 'Select an active sender mailbox.',
+            ]);
+        }
+
+        $senderEmail = $senderProfile->email;
 
         if ($request->category == "All") {
-            User::select(['email', 'id'])->chunkById(100, function ($users) use ($request) {
+            User::select(['email', 'id'])->chunkById(100, function ($users) use ($request, $senderEmail) {
                 foreach ($users as $user) {
-                    SafeMail::send(fn() => Mail::to($user->email)->send(new NewNotification($request->message, $request->subject, $request->title, null, null, $request->greet)), ['user_id' => $user->id]);
+                    SafeMail::send(fn() => Mail::to($user->email)->send(new NewNotification($request->message, $request->subject, $request->title, null, null, $request->greet, $senderEmail)), ['user_id' => $user->id]);
                 }
             });
         } elseif ($request->category == "No active plans") {
             User::whereDoesntHave('plans', function (Builder $query) {
                 $query->where('active', '!=', 'yes');
-            })->select(['email', 'id'])->chunkById(100, function ($users) use ($request) {
+            })->select(['email', 'id'])->chunkById(100, function ($users) use ($request, $senderEmail) {
                 foreach ($users as $user) {
-                    SafeMail::send(fn() => Mail::to($user->email)->send(new NewNotification($request->message, $request->subject, $request->title, null, null, $request->greet)), ['user_id' => $user->id]);
+                    SafeMail::send(fn() => Mail::to($user->email)->send(new NewNotification($request->message, $request->subject, $request->title, null, null, $request->greet, $senderEmail)), ['user_id' => $user->id]);
                 }
             });
         } elseif ($request->category == "No deposit") {
-            User::doesntHave('dp')->select(['email', 'id'])->chunkById(100, function ($users) use ($request) {
+            User::doesntHave('dp')->select(['email', 'id'])->chunkById(100, function ($users) use ($request, $senderEmail) {
                 foreach ($users as $user) {
-                    SafeMail::send(fn() => Mail::to($user->email)->send(new NewNotification($request->message, $request->subject, $request->title, null, null, $request->greet)), ['user_id' => $user->id]);
+                    SafeMail::send(fn() => Mail::to($user->email)->send(new NewNotification($request->message, $request->subject, $request->title, null, null, $request->greet, $senderEmail)), ['user_id' => $user->id]);
                 }
             });
         } elseif ($request->category == "Select Users") {
             DB::table('users')
                 ->whereIn('id', array_column($request->users, null))
                 ->select(['email', 'id'])
-                ->chunkById(100, function ($users) use ($request) {
+                ->chunkById(100, function ($users) use ($request, $senderEmail) {
                     foreach ($users as $user) {
-                        SafeMail::send(fn() => Mail::to($user->email)->send(new NewNotification($request->message, $request->subject, $request->title, null, null, $request->greet)), ['user_id' => $user->id]);
+                        SafeMail::send(fn() => Mail::to($user->email)->send(new NewNotification($request->message, $request->subject, $request->title, null, null, $request->greet, $senderEmail)), ['user_id' => $user->id]);
                     }
                 });
         }

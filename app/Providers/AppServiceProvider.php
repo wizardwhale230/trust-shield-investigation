@@ -6,6 +6,7 @@ use League\Flysystem\Filesystem;
 use League\Flysystem\Sftp\SftpAdapter;
 use Illuminate\Support\Facades\View;
 use App\Models\Settings;
+use App\Models\EmailSignature;
 use App\Models\SettingsCont;
 use App\Models\TermsPrivacy;
 use App\Models\FeeRequest;
@@ -55,6 +56,12 @@ class AppServiceProvider extends ServiceProvider
         View::share('terms', $terms);
         View::share('moresettings', $moreset);
         View::share('mod', $settings->modules ?? []);
+        View::share('emailSignatures', EmailSignature::forSending());
+
+        View::composer(['vendor.mail.html.footer', 'vendor.mail.text.footer'], function ($view) {
+            $senderEmail = strtolower(trim(config('mail.from.address', '')));
+            $view->with('senderProfile', EmailSignature::forAddress($senderEmail));
+        });
 
         View::composer('layouts.dashboard', function ($view) {
             $pendingFees = 0;

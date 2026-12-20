@@ -1,11 +1,9 @@
 {{-- Shared company signature and legal footer for outgoing HTML mail. --}}
 @php
-    $senderEmail = strtolower(trim($settings->emailfrom ?? config('mail.from.address', '')));
-    $signatureProfiles = config('email-signatures.profiles', []);
-    $senderProfile = $signatureProfiles[$senderEmail] ?? null;
-    $signatureName = $senderProfile['name'] ?? ($settings->email_signature_name ?? null);
-    $signaturePosition = !empty($senderProfile['position'] ?? null)
-        ? $senderProfile['position']
+    $senderEmail = strtolower(trim($senderProfile->email ?? ($settings->emailfrom ?? config('mail.from.address', ''))));
+    $signatureName = $senderProfile->name ?? ($settings->email_signature_name ?? null);
+    $signaturePosition = !empty($senderProfile->position ?? null)
+        ? $senderProfile->position
         : ($settings->email_signature_position ?? null);
 @endphp
 <tr>

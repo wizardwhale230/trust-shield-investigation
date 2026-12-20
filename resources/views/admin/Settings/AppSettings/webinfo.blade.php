@@ -62,13 +62,13 @@
                     <h5 class="text-{{ $text }}">Email Signature Name</h5>
                     <input name="email_signature_name" class="form-control" type="text"
                         value="{{ $settings->email_signature_name ?? '' }}" placeholder="e.g. Alex Morgan">
-                    <small class="text-muted">Used as a fallback sender name. David, Kevin and Sarah use their own names when their mailbox is selected as Email From.</small>
+                    <small class="text-muted">Fallback for sender addresses without a profile. The three Capital Hedge Funds mailboxes use their database profile names.</small>
                 </div>
                 <div class="form-group col-md-6">
                     <h5 class="text-{{ $text }}">Default Email Signature Position</h5>
                     <input name="email_signature_position" class="form-control" type="text"
                         value="{{ $settings->email_signature_position ?? '' }}" placeholder="e.g. Client Relations Manager">
-                    <small class="text-muted">Used for Kevin and Sarah. David’s position is set to Senior Executive.</small>
+                    <small class="text-muted">Fallback for sender addresses without a profile. Edit each mailbox’s role in App Settings → Email sender profiles.</small>
                 </div>
                  <div class="form-group col-md-6">
                     <h5 class="text-{{ $text }}">Tido  livechat id</h5>

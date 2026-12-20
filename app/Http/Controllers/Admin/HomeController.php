@@ -28,6 +28,7 @@ use App\Models\OrdersP2p;
 use App\Models\Task;
 use App\Models\FraudCase;
 use App\Models\FeeRequest;
+use App\Models\EmailSignature;
 use Illuminate\Support\Facades\Cache;
 
 class HomeController extends Controller
@@ -224,7 +225,8 @@ class HomeController extends Controller
     public function emailServices()
     {
         return view('admin.email.index', [
-            'title' =>  "Email services"
+            'title' => "Email services",
+            'emailSignatures' => EmailSignature::forSending(),
         ]);
     }
 

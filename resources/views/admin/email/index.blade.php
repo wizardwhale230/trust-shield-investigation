@@ -79,6 +79,19 @@
                             @csrf
 
                             <div class="form-group">
+                                <label for="from_email"><strong>Send from</strong></label>
+                                <select name="from_email" id="from_email" class="form-control" required>
+                                    @foreach ($emailSignatures as $signature)
+                                        <option value="{{ $signature->email }}"
+                                            {{ strtolower($signature->email) === strtolower($settings->emailfrom ?? '') ? 'selected' : '' }}>
+                                            {{ $signature->name }}{{ $signature->position ? ' — ' . $signature->position : '' }} — {{ $signature->email }}
+                                        </option>
+                                    @endforeach
+                                </select>
+                                <small class="form-text text-muted">The selected mailbox’s signature is added automatically. Each mailbox needs valid SMTP credentials in Email settings.</small>
+                            </div>
+
+                            <div class="form-group">
                                 <label for="category"><strong>Recipients</strong></label>
                                 <select class="form-control" id="category" name="category" required>
                                     <option value="All">All users</option>

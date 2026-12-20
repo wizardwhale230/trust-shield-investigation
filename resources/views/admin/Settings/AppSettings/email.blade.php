@@ -34,7 +34,7 @@
                         <option value="kevin@capital-hedgefunds.com"></option>
                         <option value="sarah@capital-hedgefunds.com"></option>
                     </datalist>
-                    <small class="form-text text-muted">The matching sender signature is added to website emails. David uses “Senior Executive”.</small>
+                    <small class="form-text text-muted">Default sender for automatic website emails. The matching database signature is added automatically.</small>
                 </div>
                 <div class="form-group col-md-6">
                     <h5 class="">Email From Name</h5>
@@ -67,6 +67,40 @@
                         value="{{ $settings->smtp_password }}">
                 </div>
             </div>
+            <hr>
+            <div class="mb-3">
+                <h4>Sender profiles and signatures</h4>
+                <p class="text-muted mb-1">Each profile has its own name, title, and optional SMTP login. SMTP passwords are encrypted before they are stored.</p>
+                <p class="text-muted">Set the SMTP username and password for each mailbox if the mail provider requires separate credentials. Host, port, and encryption above are shared.</p>
+            </div>
+            @foreach ($emailSignatures as $index => $signature)
+                <div class="card card-body mb-3 border">
+                    <h5>{{ $signature->email }}</h5>
+                    <input type="hidden" name="email_signatures[{{ $index }}][email]" value="{{ $signature->email }}">
+                    <div class="form-row">
+                        <div class="form-group col-md-4">
+                            <label for="signature-name-{{ $index }}">Signature name</label>
+                            <input id="signature-name-{{ $index }}" type="text" name="email_signatures[{{ $index }}][name]"
+                                class="form-control" value="{{ $signature->name }}" required>
+                        </div>
+                        <div class="form-group col-md-4">
+                            <label for="signature-position-{{ $index }}">Position</label>
+                            <input id="signature-position-{{ $index }}" type="text" name="email_signatures[{{ $index }}][position]"
+                                class="form-control" value="{{ $signature->position }}" placeholder="Enter job title">
+                        </div>
+                        <div class="form-group col-md-4">
+                            <label for="signature-smtp-user-{{ $index }}">SMTP username</label>
+                            <input id="signature-smtp-user-{{ $index }}" type="text" name="email_signatures[{{ $index }}][smtp_username]"
+                                class="form-control" value="{{ $signature->smtp_username }}" autocomplete="off">
+                        </div>
+                        <div class="form-group col-md-6 mb-0">
+                            <label for="signature-smtp-password-{{ $index }}">SMTP password</label>
+                            <input id="signature-smtp-password-{{ $index }}" type="password" name="email_signatures[{{ $index }}][smtp_password]"
+                                class="form-control" value="" autocomplete="new-password" placeholder="{{ $signature->smtp_password ? 'Saved — leave blank to keep it' : 'Enter mailbox password' }}">
+                        </div>
+                    </div>
+                </div>
+            @endforeach
             <hr>
             <div class="form-row">
                 <div class="col-md-12">
