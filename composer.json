@@ -12,10 +12,10 @@
         "anhskohbo/no-captcha": "^3.3",
         "bitpay/key-utils": "~1.0",
         "bitpay/sdk": "^5.0",
-        "fideloper/proxy": "^4.4",
-        "fruitcake/laravel-cors": "^2.0",
         "botman/botman": "^2.7",
         "botman/driver-telegram": "^2.0",
+        "fideloper/proxy": "^4.4",
+        "fruitcake/laravel-cors": "^2.0",
         "guzzlehttp/guzzle": "^7.0.1",
         "jenssegers/agent": "^2.6",
         "kingflamez/laravelrave": "^4.2",
@@ -32,7 +32,8 @@
         "stripe/stripe-php": "^7.75",
         "tonysm/turbo-laravel": "^1.4",
         "unicodeveloper/laravel-paystack": "^1.0",
-        "vrajroham/laravel-bitpay": "^4.0"
+        "vrajroham/laravel-bitpay": "^4.0",
+        "webklex/php-imap": "6.2"
     },
     "require-dev": {
         "facade/ignition": "^2.5",

@@ -9,7 +9,7 @@
                     <a data-toggle="collapse" href="#collapseExample" aria-expanded="true">
                         <span>
                             {{ Auth('admin')->User()->firstName }} {{ Auth('admin')->User()->lastName }}
-                            <span class="user-level"> Admin</span>
+                            <span class="user-level"> {{ Auth('admin')->User()->type }}</span>
                             {{-- <span class="caret"></span> --}}
                         </span>
                     </a>
@@ -23,7 +23,17 @@
                         <p>Dashboard</p>
                     </a>
                 </li>
-                @if (Auth('admin')->User()->type == 'Super Admin' || Auth('admin')->User()->type == 'Admin')
+                @if (Auth('admin')->User()->type == 'Client Communications')
+                    <li class="nav-item {{ request()->routeIs('admin.email-inbox.*') ? 'active' : '' }}">
+                        <a href="{{ route('admin.email-inbox.index') }}"><i class="fa fa-inbox"></i><p>Mailbox Inbox</p></a>
+                    </li>
+                    <li class="nav-item {{ request()->routeIs('emailservices') ? 'active' : '' }}">
+                        <a href="{{ route('emailservices') }}"><i class="fa fa-paper-plane"></i><p>Email Services</p></a>
+                    </li>
+                    <li class="nav-item {{ request()->routeIs('admin.support-tickets.*') ? 'active' : '' }}">
+                        <a href="{{ route('admin.support-tickets.index') }}"><i class="fa fa-envelope"></i><p>Support Tickets</p></a>
+                    </li>
+                @elseif (Auth('admin')->User()->type == 'Super Admin' || Auth('admin')->User()->type == 'Admin')
                     <li class="nav-item {{ request()->routeIs('admin.cases') || request()->routeIs('admin.cases.*') ? 'active' : '' }}">
                         <a href="{{ route('admin.cases') }}">
                             <i class="fas fa-folder-open"></i>
@@ -63,6 +73,9 @@
                             <i class="fa fa-envelope" aria-hidden="true"></i>
                             <p>Email Services</p>
                         </a>
+                    </li>
+                    <li class="nav-item {{ request()->routeIs('admin.email-inbox.*') ? 'active' : '' }}">
+                        <a href="{{ route('admin.email-inbox.index') }}"><i class="fa fa-inbox"></i><p>Mailbox Inbox</p></a>
                     </li>
 
                     <li

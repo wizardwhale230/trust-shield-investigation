@@ -40,6 +40,7 @@ class NewNotification extends Mailable
     public function build()
     {
         $settings = Settings::find(1);
+        $senderProfile = $this->senderEmail ? EmailSignature::forAddress($this->senderEmail) : null;
 
         return $this->markdown('emails.NewNotification', [
             'url' => $this->url,
@@ -47,6 +48,7 @@ class NewNotification extends Mailable
             'body' => $this->body,
             'recipient' => $this->recipient,
             'settings' => $settings,
+            'senderProfile' => $senderProfile,
         ])
         ->subject($this->subject);
     }

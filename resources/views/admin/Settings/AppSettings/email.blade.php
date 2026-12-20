@@ -89,12 +89,12 @@
                                 class="form-control" value="{{ $signature->position }}" placeholder="Enter job title">
                         </div>
                         <div class="form-group col-md-4">
-                            <label for="signature-smtp-user-{{ $index }}">SMTP username</label>
+                            <label for="signature-smtp-user-{{ $index }}">Mailbox username (IMAP / SMTP)</label>
                             <input id="signature-smtp-user-{{ $index }}" type="text" name="email_signatures[{{ $index }}][smtp_username]"
                                 class="form-control" value="{{ $signature->smtp_username }}" autocomplete="off">
                         </div>
                         <div class="form-group col-md-6 mb-0">
-                            <label for="signature-smtp-password-{{ $index }}">SMTP password</label>
+                            <label for="signature-smtp-password-{{ $index }}">Mailbox password (IMAP / SMTP)</label>
                             <input id="signature-smtp-password-{{ $index }}" type="password" name="email_signatures[{{ $index }}][smtp_password]"
                                 class="form-control" value="" autocomplete="new-password" placeholder="{{ $signature->smtp_password ? 'Saved — leave blank to keep it' : 'Enter mailbox password' }}">
                         </div>

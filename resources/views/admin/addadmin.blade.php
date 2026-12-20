@@ -74,6 +74,7 @@
                                     <option>Super Admin</option>
                                     <option>Admin</option>
                                     <option>Conversion Agent</option>
+                                    <option>Client Communications</option>
                                 </select><br>
                             </div>
 

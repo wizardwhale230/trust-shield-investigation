@@ -113,11 +113,14 @@ class ManageAdminController extends Controller
 
     public function saveadmin(Request $request){
 
+        abort_unless(Auth('admin')->user() && Auth('admin')->user()->type === 'Super Admin', 403);
+
         $this->validate($request, [
             'fname' => 'required|max:255',
             'l_name' => 'required|max:255',
             'email' => 'required|email|max:255|unique:admins',
             'password' => 'required|min:8|confirmed',
+            'type' => 'required|in:Super Admin,Admin,Conversion Agent,Client Communications',
         ]);
     
         $thisid = DB::table('admins')->insertGetId([

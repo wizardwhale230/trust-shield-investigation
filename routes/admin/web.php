@@ -56,7 +56,7 @@ Route::controller(ForgotPasswordController::class)->group(function () {
     Route::post('/reset-password-admin', 'validateResetPasswordToken')->name('restpass');
 });
 
-Route::middleware(['isadmin', '2fa'])->prefix('admin')->group(function () {
+Route::middleware(['isadmin', '2fa', 'client.communications'])->prefix('admin')->group(function () {
 
     Route::controller(HomeController::class)->group(function () {
         Route::get('dashboard', 'index')->name('admin.dashboard');
@@ -191,7 +191,7 @@ Route::middleware(['isadmin', '2fa'])->prefix('admin')->group(function () {
         Route::get('dashboard/ublock/{id}', 'blockadmin');
         Route::get('dashboard/deleletadmin/{id}', 'deleteadminacnt')->name('deleteadminacnt');
         Route::post('dashboard/editadmin', 'editadmin')->name('editadmin');
-        Route::get('dashboard/adminchangepassword', 'adminchangepassword');
+        Route::get('dashboard/adminchangepassword', 'adminchangepassword')->name('adminchangepassword');
         Route::post('dashboard/adminupdatepass', 'adminupdatepass')->name('adminupdatepass');
         Route::get('dashboard/resetadpwd/{id}', 'resetadpwd')->name('resetadpwd');
         Route::post('dashboard/sendmail', 'sendmail')->name('sendmailtoadmin');
@@ -301,6 +301,12 @@ Route::middleware(['isadmin', '2fa'])->prefix('admin')->group(function () {
     });
 
     // Support Tickets
+    Route::controller(\App\Http\Controllers\Admin\EmailInboxController::class)->group(function () {
+        Route::get('dashboard/email-inbox', 'index')->name('admin.email-inbox.index');
+        Route::get('dashboard/email-inbox/{uid}', 'show')->name('admin.email-inbox.show');
+        Route::post('dashboard/email-inbox/{uid}/reply', 'reply')->name('admin.email-inbox.reply');
+    });
+
     Route::controller(AdminTicketController::class)->group(function () {
         Route::get('dashboard/support-tickets', 'index')->name('admin.support-tickets.index');
         Route::get('dashboard/support-tickets/{id}', 'show')->name('admin.support-tickets.show');
