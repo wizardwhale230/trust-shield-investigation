@@ -35,11 +35,14 @@ class ManageAdminController extends Controller
 
     //Reset Password
     public function resetadpwd($id){
-        Admin::where('id', $id)
-        ->update([
-            'password' => Hash::make('admin01236'),
+        $temporaryPassword = bin2hex(random_bytes(10));
+        Admin::findOrFail($id)->update([
+            'password' => Hash::make($temporaryPassword),
         ]);
-        return redirect()->back()   ->with('success', 'Password reset Successful.');
+
+        return redirect()->back()
+            ->with('success', 'Password reset. Share this temporary password securely; it is shown only this time.')
+            ->with('temporary_password', $temporaryPassword);
     } 
 
     public function deleteadminacnt($id){

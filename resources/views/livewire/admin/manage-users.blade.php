@@ -12,7 +12,9 @@
         <div class="content ">
             <div class="page-inner">
                 <div class="mt-2 mb-4">
-                    <h1 class="title1 themes/purposeTheme/assets/">{{ $settings->site_name }} users list</h1>
+                    <div class="d-flex align-items-center justify-content-between flex-wrap">
+                        <div><h1 class="title1 mb-1">Client Accounts</h1><p class="text-muted mb-0">People who use the website. Staff panel logins are managed separately.</p></div>
+                    </div>
                 </div>
                 <x-danger-alert />
                 <x-success-alert />
@@ -69,7 +71,7 @@
                                                     data-toggle="modal" data-target="#adduser">
                                                     <span class="fas fa-user-plus"
                                                         data-fa-transform="shrink-3 down-2"></span>
-                                                    <span class="d-none d-sm-inline-block ms-1">New User</span>
+                                                    <span class="d-none d-sm-inline-block ms-1">New Client</span>
                                                 </button>
 
                                                 <a class="btn btn-info btn-sm " href="{{ route('emailservices') }}">

@@ -42,7 +42,12 @@
                                     </div>
                                     <div class="col-md-6">
                                         <p class="text-muted small mb-1">Assigned To</p>
-                                        @if($case->assignedTo)
+                                        @if($case->assignedAdmin)
+                                            <div class="d-flex align-items-center">
+                                                <span class="badge badge-primary mr-2"><i class="fa fa-user"></i></span>
+                                                <div><p class="fw-bold mb-0">{{ trim($case->assignedAdmin->firstName.' '.$case->assignedAdmin->lastName) }}</p><small class="text-muted">{{ $case->assignedAdmin->email }}</small></div>
+                                            </div>
+                                        @elseif($case->assignedTo)
                                             <div class="d-flex align-items-center">
                                                 <img src="{{ $case->assignedTo->photo_url }}" alt="{{ $case->assignedTo->full_name }}"
                                                      class="rounded-circle mr-2" style="width:32px;height:32px;object-fit:cover;">
@@ -159,6 +164,52 @@
 
                     {{-- Right: Actions --}}
                     <div class="col-lg-4">
+                        <div class="card shadow-sm mb-4">
+                            <div class="card-body">
+                                <h4 class="card-title">Quick actions</h4>
+                                @if(Auth('admin')->user()->type === 'Client Communications' && !$case->assigned_admin_id)
+                                    <form method="POST" action="{{ route('admin.cases.take', $case->id) }}" class="mb-2">@csrf<button class="btn btn-success btn-block" type="submit"><i class="fa fa-hand-paper mr-1"></i> Take this case</button></form>
+                                @endif
+                                <a href="{{ route('admin.email-inbox.index') }}" class="btn btn-outline-primary btn-block"><i class="fa fa-reply mr-1"></i> Open mailbox to reply</a>
+                                @if($case->user && $case->user->email)
+                                    <hr>
+                                    <h5 class="mb-2">Send client update</h5>
+                                    <form method="POST" action="{{ route('sendmailtooneuser') }}">
+                                        @csrf
+                                        <input type="hidden" name="user_id" value="{{ $case->user_id }}">
+                                        <div class="form-group">
+                                            <label for="case-email-from">Send from</label>
+                                            <select id="case-email-from" name="from_email" class="form-control" required>
+                                                @foreach($emailSignatures as $signature)
+                                                    <option value="{{ $signature->email }}">{{ $signature->name }}{{ $signature->position ? ' — '.$signature->position : '' }} ({{ $signature->email }})</option>
+                                                @endforeach
+                                            </select>
+                                        </div>
+                                        <div class="form-group"><label for="case-email-subject">Subject</label><input id="case-email-subject" name="subject" class="form-control" value="Update on case {{ $case->case_number }}" maxlength="255" required></div>
+                                        <div class="form-group"><label for="case-email-message">Message</label><textarea id="case-email-message" name="message" class="form-control" rows="5" required></textarea></div>
+                                        <button class="btn btn-primary btn-block" type="submit"><i class="fa fa-paper-plane mr-1"></i> Send signed email</button>
+                                    </form>
+                                @endif
+                            </div>
+                        </div>
+                        @if(in_array(Auth('admin')->user()->type, ['Super Admin', 'Admin'], true))
+                            <div class="card shadow-sm mb-4">
+                                <div class="card-header"><h4 class="card-title mb-0">Assign account agent</h4></div>
+                                <div class="card-body">
+                                    <form method="POST" action="{{ route('admin.cases.assign-agent', $case->id) }}">@csrf
+                                        <div class="form-group"><label for="assigned_admin_id">Choose a panel user</label>
+                                            <select id="assigned_admin_id" name="assigned_admin_id" class="form-control" required>
+                                                <option value="">Select an agent</option>
+                                                @foreach($agents as $agent)
+                                                    <option value="{{ $agent->id }}" {{ $case->assigned_admin_id == $agent->id ? 'selected' : '' }}>{{ trim($agent->firstName.' '.$agent->lastName) }} ({{ $agent->email }})</option>
+                                                @endforeach
+                                            </select>
+                                        </div>
+                                        <button class="btn btn-primary btn-block" type="submit"><i class="fa fa-user-check mr-1"></i> Assign agent</button>
+                                    </form>
+                                </div>
+                            </div>
+                        @endif
                         {{-- Assign --}}
                         <div class="card shadow-sm mb-4">
                             <div class="card-header"><h4 class="card-title mb-0">Assign Case</h4></div>

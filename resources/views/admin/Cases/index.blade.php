@@ -7,7 +7,11 @@
             <div class="page-inner">
                 <div class="d-flex align-items-center justify-content-between mt-2 mb-4">
                     <h1 class="title1">Recovery Cases</h1>
-                    <span class="badge badge-warning badge-pill px-3 py-2">{{ $newCasesCount }} New</span>
+                    <div class="d-flex align-items-center flex-wrap" style="gap: .5rem">
+                        <span class="badge badge-warning badge-pill px-3 py-2">{{ $newCasesCount }} New</span>
+                        <a href="{{ route('manageusers') }}" class="btn btn-outline-primary"><i class="fa fa-users mr-1"></i> Manage users</a>
+                        <a href="{{ route('admin.email-inbox.index') }}" class="btn btn-outline-info"><i class="fa fa-inbox mr-1"></i> Open mailbox</a>
+                    </div>
                 </div>
                 <x-danger-alert />
                 <x-success-alert />
@@ -28,13 +32,22 @@
                                 </select>
                             </div>
                             <div class="col-md-3">
-                                <label class="form-label small text-muted">Assigned To</label>
+                                <label class="form-label small text-muted">Team Member</label>
                                 <select name="assigned_to" class="form-control form-control-sm" onchange="this.form.submit()">
                                     <option value="">All Team Members</option>
                                     @foreach($teamMembers as $member)
                                         <option value="{{ $member->id }}" {{ request('assigned_to') == $member->id ? 'selected' : '' }}>
                                             {{ $member->full_name }}
                                         </option>
+                                    @endforeach
+                                </select>
+                            </div>
+                            <div class="col-md-3">
+                                <label class="form-label small text-muted">Panel Agent</label>
+                                <select name="assigned_admin_id" class="form-control form-control-sm" onchange="this.form.submit()">
+                                    <option value="">All Panel Agents</option>
+                                    @foreach($agents as $agent)
+                                        <option value="{{ $agent->id }}" {{ request('assigned_admin_id') == $agent->id ? 'selected' : '' }}>{{ trim($agent->firstName.' '.$agent->lastName) }} — {{ $agent->type }}</option>
                                     @endforeach
                                 </select>
                             </div>
@@ -49,7 +62,7 @@
                                     @endforeach
                                 </select>
                             </div>
-                            <div class="col-md-3">
+                            <div class="col-12">
                                 <a href="{{ route('admin.cases') }}" class="btn btn-sm btn-outline-secondary">Clear</a>
                             </div>
                         </form>
@@ -108,7 +121,9 @@
                                             @endswitch
                                         </td>
                                         <td>
-                                            @if($case->assignedTo)
+                                            @if($case->assignedAdmin)
+                                                <span class="badge badge-primary">{{ trim($case->assignedAdmin->firstName.' '.$case->assignedAdmin->lastName) }}</span>
+                                            @elseif($case->assignedTo)
                                                 <div class="d-flex align-items-center">
                                                     <img src="{{ $case->assignedTo->photo_url }}" alt="{{ $case->assignedTo->full_name }}"
                                                          class="rounded-circle mr-2" style="width:28px;height:28px;object-fit:cover;">
@@ -120,9 +135,12 @@
                                         </td>
                                         <td>{{ $case->created_at->format('M d, Y') }}</td>
                                         <td>
-                                            <a href="{{ route('admin.cases.show', $case->id) }}" class="btn btn-sm btn-primary">
-                                                <i class="fa fa-eye"></i> View
-                                            </a>
+                                            <div class="btn-group btn-group-sm" role="group" aria-label="Actions for case {{ $case->case_number }}">
+                                                <a href="{{ route('admin.cases.show', $case->id) }}" class="btn btn-primary"><i class="fa fa-folder-open mr-1"></i> Open case</a>
+                                                @if (Auth('admin')->user()->type === 'Client Communications' && !$case->assigned_admin_id)
+                                                    <form method="POST" action="{{ route('admin.cases.take', $case->id) }}">@csrf<button class="btn btn-success" type="submit"><i class="fa fa-hand-paper mr-1"></i> Take</button></form>
+                                                @endif
+                                            </div>
                                         </td>
                                     </tr>
                                 @empty

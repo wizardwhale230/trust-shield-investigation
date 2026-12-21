@@ -12,12 +12,22 @@ class SoftwareModule extends Component
 
     public function render()
     {
-        return view('livewire.admin.software-module');
+        $settings = Settings::find(1);
+        $modules = is_array($settings->modules ?? null) ? $settings->modules : [];
+        $mod = array_merge([
+            'investment' => 'true',
+            'cryptoswap' => false,
+        ], $modules);
+
+        return view('livewire.admin.software-module', compact('mod'));
     }
 
     public function updateModule($module, $value)
     {
         $settings = Settings::find(1);
+        if (!$settings) {
+            return redirect()->route('appsettingshow')->with('message', 'Site settings are not available yet.');
+        }
 
         if ($module == 'membership' or $module == 'signal') {
 
@@ -31,7 +41,7 @@ class SoftwareModule extends Component
                 return redirect()->route('appsettingshow')->with('message', $info->message);
             }
             if (!$info->error or $response->successful()) {
-                $options = $settings->modules;
+                $options = is_array($settings->modules) ? $settings->modules : [];
                 $options[$module] = $value == 'true' ? true : false;
                 $settings->modules = $options;
                 $settings->save();
@@ -39,7 +49,7 @@ class SoftwareModule extends Component
             }
         } else {
             //save option
-            $options = $settings->modules;
+            $options = is_array($settings->modules) ? $settings->modules : [];
             $options[$module] = $value == 'true' ? true : false;
             $settings->modules = $options;
             $settings->save();

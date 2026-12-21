@@ -12,7 +12,7 @@ class FraudCase extends Model
     protected $table = 'fraud_cases';
 
     protected $fillable = [
-        'case_number', 'user_id', 'team_member_id', 'status', 'fraud_type',
+        'case_number', 'user_id', 'team_member_id', 'assigned_admin_id', 'status', 'fraud_type',
         'amount_lost', 'timeframe', 'description', 'amount_recovered',
         'priority', 'closed_at',
     ];
@@ -72,6 +72,11 @@ class FraudCase extends Model
     public function assignedTo()
     {
         return $this->belongsTo(TeamMember::class, 'team_member_id');
+    }
+
+    public function assignedAdmin()
+    {
+        return $this->belongsTo(Admin::class, 'assigned_admin_id');
     }
 
     public function documents()

@@ -13,10 +13,20 @@ if (Auth('admin')->User()->dashboard_style == 'light') {
         <div class="content ">
             <div class="page-inner">
                 <div class="mt-2 mb-4">
-                    <h1 class="title1 ">Managers List</h1>
+                    <div class="d-flex align-items-center justify-content-between flex-wrap">
+                        <div><h1 class="title1 mb-1">Staff Accounts</h1><p class="text-muted mb-0">Panel logins are separate from client accounts.</p></div>
+                        <a href="{{ route('addmanager') }}" class="btn btn-primary"><i class="fa fa-user-plus mr-1"></i> Add staff account</a>
+                    </div>
                 </div>
                 <x-danger-alert />
                 <x-success-alert />
+                @if (session('temporary_password'))
+                    <div class="alert alert-warning" role="alert">
+                        <strong>Temporary staff password:</strong>
+                        <code class="ml-2 user-select-all">{{ session('temporary_password') }}</code>
+                        <p class="mb-0 mt-2">Copy it now and give it to the staff member through your secure channel.</p>
+                    </div>
+                @endif
 
                 <div class="mb-5 row">
                     <div class="col p-4 shadow card ">
@@ -92,13 +102,12 @@ if (Auth('admin')->User()->dashboard_style == 'light') {
                                                             data-dismiss="modal">&times;</button>
                                                     </div>
                                                     <div class="modal-body  p-3">
-                                                        <p class="">Are you sure you want to reset password for
-                                                            {{ $admin->firstName }} to <span
-                                                                class="text-primary font-weight-bolder">admin01236</span>
+                                                        <p class="">Generate a new temporary password for
+                                                            {{ $admin->firstName }} and share it securely.
                                                         </p>
-                                                        <a class="btn btn-danger"
-                                                            href="{{ url('admin/dashboard/resetadpwd') }}/{{ $admin->id }}">Reset
-                                                            Now</a>
+                                                        <form method="POST" action="{{ route('resetadpwd', $admin->id) }}">@csrf
+                                                            <button type="submit" class="btn btn-danger">Reset password</button>
+                                                        </form>
                                                     </div>
                                                 </div>
                                             </div>

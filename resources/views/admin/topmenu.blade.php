@@ -36,31 +36,16 @@ if (Auth('admin')->User()->dashboard_style == 'light') {
     <nav class="navbar navbar-header navbar-expand-lg" data-background-color="{{ $bgmenu }}">
 
         <div class="container-fluid">
-            <div class="collapse" id="search-nav">
-                <a href="{{ route('manageusers') }}">
-                    <form class="navbar-left navbar-form nav-search mr-md-3" action="javascript:void(0)">
-                        <div class="input-group">
-                            <div class="input-group-prepend">
-                                <button type="submit" class="pr-1 btn btn-search">
-                                    <i class="fa fa-search search-icon"></i>
-                                </button>
-                            </div>
-                            <input type="text" placeholder="Manage users"
-                                class="form-control text-{{ $text }} ">
-                        </div>
-                    </form>
-                </a>
-
-                <script>
-                    document.getElementById('searchform').addEventListener('subit'
-                        searchuser);
-
-                    function searchuser() {
-                        console.log('ddj');
-                        let url = "{{ route('manageusers') }}";
-                        window.location.href = url;
-                    }
-                </script>
+            <div class="d-flex align-items-center" id="search-nav">
+                <div class="navbar-left navbar-form nav-search mr-md-3">
+                    <a href="{{ Auth('admin')->user()->type === 'Client Communications' ? route('admin.cases') : route('madmin') }}"
+                        class="btn btn-primary d-flex align-items-center px-3 py-2"
+                        aria-label="{{ Auth('admin')->user()->type === 'Client Communications' ? 'Open recovery cases' : 'Manage staff accounts' }}">
+                        <i class="fa {{ Auth('admin')->user()->type === 'Client Communications' ? 'fa-folder-open' : 'fa-user-shield' }} mr-2" aria-hidden="true"></i>
+                        <span class="font-weight-bold">{{ Auth('admin')->user()->type === 'Client Communications' ? 'Recovery cases' : 'Manage staff' }}</span>
+                        <i class="fa fa-arrow-right ml-3" aria-hidden="true"></i>
+                    </a>
+                </div>
             </div>
             <ul class="navbar-nav topbar-nav ml-md-auto align-items-center">
                 {{-- <li>

@@ -87,6 +87,12 @@ class AppSettingsController extends Controller
         $this->validate($request, [
             'logo' => 'mimes:jpg,jpeg,png|max:500|image',
             'favicon' => 'mimes:jpg,jpeg,png,ico|max:500',
+            'site_name' => 'required|string|max:255',
+            'site_title' => 'required|string|max:255',
+            'site_address' => 'nullable|url|max:255',
+            'contact_email' => 'nullable|email|max:255',
+            'office_phone' => 'nullable|string|max:50',
+            'office_address' => 'nullable|string|max:500',
             'email_signature_name' => 'nullable|string|max:255',
             'email_signature_position' => 'nullable|string|max:255',
         ]);
@@ -123,6 +129,7 @@ class AppSettingsController extends Controller
                 'favicon' => $pathfav,
                 'tawk_to' => strip_tags($request['tawk_to']),
                 'site_address' => $request['site_address'],
+                'contact_email' => $request['contact_email'],
                 'welcome_message' => $request->welcome_message,
                 'whatsapp' => $request->whatsapp,
                 'twak' => $request->twak,

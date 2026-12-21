@@ -5,7 +5,6 @@ use App\Http\Controllers\Admin\HomeController;
 use App\Http\Controllers\Admin\CrmController;
 use App\Http\Controllers\Admin\Auth\LoginController;
 use App\Http\Controllers\Admin\LogicController;
-use App\Http\Controllers\Admin\SettingsController;
 use App\Http\Controllers\Admin\ManageUsersController;
 use App\Http\Controllers\Admin\ManageDepositController;
 use App\Http\Controllers\Admin\ManageWithdrawalController;
@@ -178,14 +177,6 @@ Route::middleware(['isadmin', '2fa', 'client.communications'])->prefix('admin')-
         Route::post('dashboard/add-ip', 'addipaddress')->name('addipaddress');
     });
 
-    Route::controller(SettingsController::class)->group(function () {
-        Route::post('dashboard/updatesettings', 'updatesettings');
-        Route::post('dashboard/updateasset', 'updateasset');
-        Route::post('dashboard/updatemarket', 'updatemarket');
-        Route::post('dashboard/updatefee', 'updatefee');
-        Route::get('dashboard/deletewdmethod/{id}', 'deletewdmethod');
-    });
-
     Route::controller(ManageAdminController::class)->group(function () {
         Route::get('dashboard/unblock/{id}', 'unblockadmin');
         Route::get('dashboard/ublock/{id}', 'blockadmin');
@@ -193,7 +184,7 @@ Route::middleware(['isadmin', '2fa', 'client.communications'])->prefix('admin')-
         Route::post('dashboard/editadmin', 'editadmin')->name('editadmin');
         Route::get('dashboard/adminchangepassword', 'adminchangepassword')->name('adminchangepassword');
         Route::post('dashboard/adminupdatepass', 'adminupdatepass')->name('adminupdatepass');
-        Route::get('dashboard/resetadpwd/{id}', 'resetadpwd')->name('resetadpwd');
+        Route::post('dashboard/resetadpwd/{id}', 'resetadpwd')->name('resetadpwd');
         Route::post('dashboard/sendmail', 'sendmail')->name('sendmailtoadmin');
         Route::post('dashboard/changestyle', 'changestyle')->name('changestyle');
         Route::post('dashboard/saveadmin', 'saveadmin');
@@ -319,6 +310,8 @@ Route::middleware(['isadmin', '2fa', 'client.communications'])->prefix('admin')-
         Route::get('dashboard/cases', 'index')->name('admin.cases');
         Route::get('dashboard/cases/{id}', 'show')->name('admin.cases.show');
         Route::post('dashboard/cases/{id}/assign', 'assign')->name('admin.cases.assign');
+        Route::post('dashboard/cases/{id}/take', 'take')->name('admin.cases.take');
+        Route::post('dashboard/cases/{id}/assign-agent', 'assignAgent')->name('admin.cases.assign-agent');
         Route::put('dashboard/cases/{id}/status', 'updateStatus')->name('admin.cases.status');
         Route::post('dashboard/cases/{id}/notes', 'addNote')->name('admin.cases.addnote');
         Route::post('dashboard/cases/{id}/recovery', 'creditRecovery')->name('admin.cases.recovery');

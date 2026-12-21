@@ -24,6 +24,8 @@ class RestrictClientCommunications
             'sendmailtooneuser', 'sendmailtoall',
             'admin.support-tickets.index', 'admin.support-tickets.show',
             'admin.support-tickets.reply', 'admin.support-tickets.status',
+            'admin.cases', 'admin.cases.show', 'admin.cases.take',
+            'admin.cases.status', 'admin.cases.addnote', 'admin.cases.document.download',
             'adminprofile', 'adminchangepassword', 'adminupdatepass',
             'upadprofile', 'changestyle', 'adminlogout',
         ];

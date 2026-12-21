@@ -25,6 +25,9 @@
                 </li>
 
                 @if ($isCommunicationsUser)
+                    <li class="nav-item {{ request()->routeIs('admin.cases', 'admin.cases.*') ? 'active' : '' }}">
+                        <a href="{{ route('admin.cases') }}"><i class="fa fa-folder-open"></i><p>Recovery Cases</p></a>
+                    </li>
                     <li class="nav-item {{ request()->routeIs('admin.email-inbox.*') ? 'active' : '' }}">
                         <a href="{{ route('admin.email-inbox.index') }}"><i class="fa fa-inbox"></i><p>Mailbox Inbox</p></a>
                     </li>

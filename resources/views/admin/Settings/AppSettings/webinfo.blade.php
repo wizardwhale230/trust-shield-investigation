@@ -3,6 +3,32 @@
         <form method="post" action="{{ route('updatewebinfo') }}" id="appinfoform" enctype="multipart/form-data">
             @method('PUT')
             @csrf
+            <div class="card border mb-4">
+                <div class="card-header bg-light">
+                    <h3 class="card-title mb-1">Company contact details</h3>
+                    <p class="text-muted mb-0">These details are used on the website and in outgoing email signatures. Enter current, verified business information.</p>
+                </div>
+                <div class="card-body form-row">
+                    <div class="form-group col-md-6">
+                        <label for="site_address"><strong>Website address</strong></label>
+                        <input id="site_address" type="url" placeholder="https://example.com" name="site_address" class="form-control" value="{{ old('site_address', $settings->site_address) }}">
+                    </div>
+                    <div class="form-group col-md-6">
+                        <label for="contact_email"><strong>Public contact email</strong></label>
+                        <input id="contact_email" type="email" name="contact_email" class="form-control" value="{{ old('contact_email', $settings->contact_email) }}" placeholder="contact@example.com">
+                        <small class="form-text text-muted">Used as the main contact address and for new claim notifications.</small>
+                    </div>
+                    <div class="form-group col-md-6">
+                        <label for="office_phone"><strong>Company telephone</strong></label>
+                        <input id="office_phone" name="office_phone" class="form-control" type="tel" value="{{ old('office_phone', $settings->office_phone) }}" placeholder="e.g. +1 (800) 555-0100">
+                    </div>
+                    <div class="form-group col-md-6">
+                        <label for="office_address"><strong>Company postal address</strong></label>
+                        <input id="office_address" name="office_address" class="form-control" type="text" value="{{ old('office_address', $settings->office_address) }}" placeholder="Street, city, postal code, country">
+                    </div>
+                </div>
+            </div>
+
             <div class=" form-row">
                 <div class="form-group col-md-6">
                     <h5 class="text-{{ $text }}">Website Name</h5>
@@ -18,11 +44,6 @@
                     <h5 class="text-{{ $text }}">Website Keywords</h5>
                     <input type="text" name="keywords" class="form-control " value="{{ $settings->keywords }}"
                         required>
-                </div>
-                <div class="form-group col-md-6">
-                    <h5 class="text-{{ $text }}">Website Url (https://yoursite.com)</h5>
-                    <input type="text" placeholder="https://yoursite.com" name="site_address" class="form-control "
-                        value="{{ $settings->site_address }}" required>
                 </div>
                 <div class="form-group col-md-12">
                     <h5 class="text-{{ $text }}">Website Description</h5>
@@ -42,21 +63,9 @@
                         date is less than or equal to 3 days</small>
                 </div>
                 <div class="form-group col-md-6">
-                    <h5 class="text-{{ $text }}">whatsapp number</h5>
+                    <h5 class="text-{{ $text }}">WhatsApp number</h5>
                     <input name="whatsapp" class="form-control " type="text"
                         value="{{ $settings->whatsapp }}">
-                </div>
-                <div class="form-group col-md-6">
-                    <h5 class="text-{{ $text }}">Office Phone Number</h5>
-                    <input name="office_phone" class="form-control" type="text"
-                        value="{{ $settings->office_phone }}" placeholder="e.g. +1 (800) 555-0100">
-                    <small class="text-muted">Shown in company email signatures.</small>
-                </div>
-                <div class="form-group col-md-6">
-                    <h5 class="text-{{ $text }}">Office Address</h5>
-                    <input name="office_address" class="form-control" type="text"
-                        value="{{ $settings->office_address }}" placeholder="e.g. 123 Main Street, New York, NY 10001">
-                    <small class="text-muted">Shown in company email signatures. Enter the verified business address.</small>
                 </div>
                 <div class="form-group col-md-6">
                     <h5 class="text-{{ $text }}">Email Signature Name</h5>

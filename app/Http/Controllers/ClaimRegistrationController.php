@@ -51,7 +51,9 @@ class ClaimRegistrationController extends Controller
         try {
             // Create user if guest
             if ($isGuest) {
-                $username = Str::slug($validated['name'], '') . rand(100, 999);
+                do {
+                    $username = Str::slug($validated['name'], '') . random_int(100, 999);
+                } while (User::where('username', $username)->exists());
 
                 $user = new User();
                 $user->name = $validated['name'];

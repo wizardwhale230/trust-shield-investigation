@@ -33,20 +33,20 @@ if (Auth('admin')->User()->dashboard_style == 'light') {
                         </div>
                     </div>
                 @endif
+                <div class="d-flex flex-wrap mb-3" style="gap: .5rem">
+                    <a href="{{ route('madmin') }}" class="btn btn-outline-primary"><i class="fa fa-user-shield mr-1"></i> Staff accounts</a>
+                    <a href="{{ route('admin.cases') }}" class="btn btn-outline-info"><i class="fa fa-folder-open mr-1"></i> Recovery cases</a>
+                    <a href="{{ route('admin.email-inbox.index') }}" class="btn btn-outline-secondary"><i class="fa fa-inbox mr-1"></i> Mailboxes</a>
+                </div>
                 <div class="mt-2 mb-5 row">
                     <div class="col-12">
-                        <di>
-                            <a class='btn btn-primary' href='https://t.me/+VRumJJSKKGdjM2I0'>
-                                Join our Telegram channel for More scripts/help
-                            </a>
-                        </di>
                         <div class="card p-md-5 p-2 shadow-lg ">
                             <ul class="nav nav-pills">
                                 <li class="nav-item">
                                     <a href="#module" class="nav-link " data-toggle="tab">Module</a>
                                 </li>
                                 <li class="nav-item">
-                                    <a href="#info" class="nav-link  active" data-toggle="tab">Website Information</a>
+                                    <a href="#info" class="nav-link active" data-toggle="tab">Company &amp; Contact</a>
                                 </li>
                                 <li class="nav-item">
                                     <a href="#pref" class="nav-link" data-toggle="tab">Preference</a>

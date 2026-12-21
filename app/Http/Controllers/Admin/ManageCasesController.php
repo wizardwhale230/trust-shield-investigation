@@ -10,6 +10,8 @@ use App\Models\FeeRequest;
 use App\Models\TeamMember;
 use App\Models\User;
 use App\Models\Settings;
+use App\Models\Admin;
+use App\Models\EmailSignature;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Storage;
@@ -24,7 +26,12 @@ class ManageCasesController extends Controller
 {
     public function index(Request $request)
     {
-        $query = FraudCase::with('user');
+        $query = FraudCase::with(['user', 'assignedAdmin', 'assignedTo']);
+        if (Auth::guard('admin')->user()->type === 'Client Communications') {
+            $query->where(function ($assigned) {
+                $assigned->whereNull('assigned_admin_id')->orWhere('assigned_admin_id', Auth::guard('admin')->id());
+            });
+        }
 
         if ($request->filled('status')) {
             $query->where('status', $request->status);
@@ -32,27 +39,40 @@ class ManageCasesController extends Controller
         if ($request->filled('assigned_to')) {
             $query->where('team_member_id', $request->assigned_to);
         }
+        if ($request->filled('assigned_admin_id')) {
+            $query->where('assigned_admin_id', $request->assigned_admin_id);
+        }
         if ($request->filled('fraud_type')) {
             $query->where('fraud_type', $request->fraud_type);
         }
 
+        $visibleCases = FraudCase::query();
+        if (Auth::guard('admin')->user()->type === 'Client Communications') {
+            $visibleCases->where(function ($assigned) {
+                $assigned->whereNull('assigned_admin_id')->orWhere('assigned_admin_id', Auth::guard('admin')->id());
+            });
+        }
+
         $settings = Settings::find(1);
         $teamMembers = TeamMember::where('is_active', true)->get();
+        $agents = Admin::whereIn('type', ['Client Communications', 'Admin', 'Super Admin'])->orderBy('firstName')->get();
 
         return view('admin.Cases.index', [
             'title' => 'Recovery Cases',
             'cases' => $query->orderByDesc('id')->paginate(20),
             'teamMembers' => $teamMembers,
-            'newCasesCount' => FraudCase::where('status', 'new')->count(),
+            'agents' => $agents,
+            'newCasesCount' => $visibleCases->where('status', 'new')->count(),
             'settings' => $settings,
         ]);
     }
 
     public function show($id)
     {
-        $case = FraudCase::with(['user', 'assignedTo', 'documents', 'feeRequests'])->findOrFail($id);
+        $case = $this->findAccessibleCase($id, ['user', 'assignedTo', 'assignedAdmin', 'documents', 'feeRequests']);
         $notes = $case->notes()->with('author')->orderBy('created_at', 'desc')->get();
         $teamMembers = TeamMember::where('is_active', true)->get();
+        $agents = Admin::whereIn('type', ['Client Communications', 'Admin', 'Super Admin'])->orderBy('firstName')->get();
         $settings = Settings::find(1);
 
         return view('admin.Cases.show', [
@@ -60,8 +80,53 @@ class ManageCasesController extends Controller
             'case' => $case,
             'notes' => $notes,
             'teamMembers' => $teamMembers,
+            'agents' => $agents,
+            'emailSignatures' => EmailSignature::forSending(),
             'settings' => $settings,
         ]);
+    }
+
+    public function take($id)
+    {
+        $case = $this->findAccessibleCase($id);
+        $case->update([
+            'assigned_admin_id' => Auth::guard('admin')->id(),
+            'status' => $case->status === 'new' ? 'assigned' : $case->status,
+        ]);
+
+        $admin = Auth::guard('admin')->user();
+        CaseNote::create([
+            'case_id' => $case->id,
+            'author_id' => $admin->id,
+            'author_type' => 'App\\Models\\Admin',
+            'note' => 'Case assigned to ' . trim($admin->firstName . ' ' . $admin->lastName),
+            'is_internal' => false,
+        ]);
+
+        return back()->with('success', 'This case is now assigned to you.');
+    }
+
+    public function assignAgent(Request $request, $id)
+    {
+        abort_unless(in_array(Auth::guard('admin')->user()->type, ['Super Admin', 'Admin'], true), 403);
+        $request->validate(['assigned_admin_id' => 'required|exists:admins,id']);
+        $case = FraudCase::findOrFail($id);
+        $agent = Admin::findOrFail($request->assigned_admin_id);
+        abort_unless(in_array($agent->type, ['Client Communications', 'Admin', 'Super Admin'], true), 422);
+
+        $case->update([
+            'assigned_admin_id' => $agent->id,
+            'status' => $case->status === 'new' ? 'assigned' : $case->status,
+        ]);
+        CaseNote::create([
+            'case_id' => $case->id,
+            'author_id' => Auth::guard('admin')->id(),
+            'author_type' => 'App\\Models\\Admin',
+            'note' => 'Case assigned to ' . trim($agent->firstName . ' ' . $agent->lastName),
+            'is_internal' => true,
+        ]);
+
+        return back()->with('success', 'Case assigned to ' . trim($agent->firstName . ' ' . $agent->lastName) . '.');
     }
 
     public function assign(Request $request, $id)
@@ -70,7 +135,7 @@ class ManageCasesController extends Controller
             'team_member_id' => 'required|exists:team_members,id',
         ]);
 
-        $case = FraudCase::findOrFail($id);
+        $case = $this->findAccessibleCase($id);
         $case->update([
             'team_member_id' => $request->team_member_id,
             'status' => $case->status === 'new' ? 'assigned' : $case->status,
@@ -95,7 +160,7 @@ class ManageCasesController extends Controller
             'status' => 'required|in:new,assigned,investigating,legal_action,funds_recovered,withdrawal_ready,closed',
         ]);
 
-        $case = FraudCase::findOrFail($id);
+        $case = $this->findManagedCase($id);
         $oldStatus = $case->status;
         $case->update([
             'status' => $request->status,
@@ -125,7 +190,7 @@ class ManageCasesController extends Controller
             'is_internal' => 'nullable|boolean',
         ]);
 
-        $case = FraudCase::findOrFail($id);
+        $case = $this->findManagedCase($id);
 
         CaseNote::create([
             'case_id' => $case->id,
@@ -144,7 +209,7 @@ class ManageCasesController extends Controller
             'amount' => 'required|numeric|min:0.01',
         ]);
 
-        $case = FraudCase::findOrFail($id);
+        $case = $this->findManagedCase($id);
 
         DB::transaction(function () use ($case, $request) {
             $case->update([
@@ -168,7 +233,7 @@ class ManageCasesController extends Controller
 
     public function createFeeRequest($id)
     {
-        $case = FraudCase::with('user')->findOrFail($id);
+        $case = $this->findManagedCase($id, ['user']);
         $settings = Settings::find(1);
 
         return view('admin.Cases.create-fee', [
@@ -187,7 +252,7 @@ class ManageCasesController extends Controller
             'amount' => 'required|numeric|min:0.01',
         ]);
 
-        $case = FraudCase::findOrFail($request->case_id);
+        $case = $this->findManagedCase($request->case_id);
 
         FeeRequest::create([
             'case_id' => $case->id,
@@ -205,7 +270,8 @@ class ManageCasesController extends Controller
 
     public function downloadDocument($id, CaseDocument $document)
     {
-        if ($document->case_id !== (int) $id) {
+        $case = $this->findManagedCase($id);
+        if ($document->case_id !== $case->id) {
             abort(403);
         }
 
@@ -218,7 +284,8 @@ class ManageCasesController extends Controller
 
     public function cancelFeeRequest($id)
     {
-        $fee = FeeRequest::findOrFail($id);
+        $fee = FeeRequest::with('case')->findOrFail($id);
+        $this->findAccessibleCase($fee->case_id);
 
         if ($fee->status !== 'pending') {
             return back()->with('message', 'Only pending fee requests can be cancelled.');
@@ -227,5 +294,28 @@ class ManageCasesController extends Controller
         $fee->update(['status' => 'cancelled']);
 
         return back()->with('success', 'Fee request cancelled.');
+    }
+
+    private function findAccessibleCase($id, array $relations = [])
+    {
+        $query = FraudCase::with($relations);
+        if (Auth::guard('admin')->user()->type === 'Client Communications') {
+            $query->where(function ($assigned) {
+                $assigned->whereNull('assigned_admin_id')->orWhere('assigned_admin_id', Auth::guard('admin')->id());
+            });
+        }
+
+        return $query->findOrFail($id);
+    }
+
+    private function findManagedCase($id, array $relations = [])
+    {
+        $case = $this->findAccessibleCase($id, $relations);
+        if (Auth::guard('admin')->user()->type === 'Client Communications'
+            && (int) $case->assigned_admin_id !== (int) Auth::guard('admin')->id()) {
+            abort(403, 'Take this case before updating it.');
+        }
+
+        return $case;
     }
 }
