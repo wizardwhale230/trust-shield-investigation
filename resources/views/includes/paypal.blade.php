@@ -1,7 +1,6 @@
+@if (filled($settings->pp_ci ?? null))
 <div id="paypal-button-container"></div>
-<script
-    src=" https://www.paypal.com/sdk/js?client-id={{ $settings->pp_ci }}&currency={{ strtoupper($settings->s_currency) }}">
-</script>
+<script src="https://www.paypal.com/sdk/js?client-id={{ urlencode($settings->pp_ci) }}&currency={{ urlencode(strtoupper($settings->s_currency ?? 'USD')) }}"></script>
 <script>
     paypal.Buttons({
         createOrder: function(data, actions) {
@@ -31,3 +30,4 @@
         }
     }).render('#paypal-button-container');
 </script>
+@endif

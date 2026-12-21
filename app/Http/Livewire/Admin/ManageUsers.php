@@ -19,6 +19,7 @@ use App\Traits\PingServer;
 use Carbon\Carbon;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Schema;
 use Livewire\WithPagination;
 use Livewire\Component;
 
@@ -99,29 +100,40 @@ class ManageUsers extends Component
 
     public function saveUser()
     {
+        if (!Schema::hasColumn('users', 'username')) {
+            $this->addError('username', 'The client account database update is pending. Run the database migrations, then try again.');
+            return;
+        }
 
         $this->validate();
 
-        $thisid = DB::table('users')->insertGetId([
-            'name' => $this->fullname,
-            'email' => $this->email,
-            'ref_by' => NULL,
-            'username' => $this->username,
-            'password' => Hash::make($this->password),
-            'created_at' => \Carbon\Carbon::now(),
-            'updated_at' => \Carbon\Carbon::now(),
-        ]);
+        $settings = Settings::find(1);
+        $siteUrl = rtrim($settings->site_address ?? config('app.url', ''), '/');
 
-        //assign referal link to user
-        $settings = Settings::where('id', '=', '1')->first();
-        $user = User::where('id', $thisid)->first();
-
-        User::where('id', $thisid)
-            ->update([
-                'ref_link' => $settings->site_address . '/ref/' . $user->username,
+        $thisid = DB::transaction(function () use ($siteUrl) {
+            $id = DB::table('users')->insertGetId([
+                'name' => trim($this->fullname),
+                'email' => strtolower(trim($this->email)),
+                'ref_by' => null,
+                'username' => trim($this->username),
+                'password' => Hash::make($this->password),
+                'status' => 'active',
+                'dashboard_style' => 'dark',
+                'email_verified_at' => now(),
+                'created_at' => now(),
+                'updated_at' => now(),
             ]);
 
-        session()->flash('success', 'User created Sucessfully!');
+            if ($siteUrl !== '') {
+                User::where('id', $id)->update([
+                    'ref_link' => $siteUrl . '/ref/' . trim($this->username),
+                ]);
+            }
+
+            return $id;
+        });
+
+        session()->flash('success', 'Client account created. The client can now sign in with the email and password you set.');
         return redirect()->route('manageusers');
     }
 

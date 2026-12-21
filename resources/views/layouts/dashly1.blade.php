@@ -27,14 +27,9 @@
             href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@300;400;600;700;800&amp;display=swap">
     </noscript>
 
-    <script>
-        // Add your client ID and secret
-        var PAYPAL_CLIENT = '{{ $settings->pp_ci }}';
-        var PAYPAL_SECRET = '{{ $settings->pp_cs }}';
-        // Point your server to the PayPal API
-        var PAYPAL_ORDER_API = 'https://api.paypal.com/v2/checkout/orders/';
-    </script>
-    <script src="https://www.paypal.com/sdk/js?client-id={{ $settings->pp_ci }}"></script>
+    @if (filled($settings->pp_ci ?? null))
+        <script src="https://www.paypal.com/sdk/js?client-id={{ urlencode($settings->pp_ci) }}"></script>
+    @endif
     <script src="{{ asset('themes/dashly/assets/ext/dist/sweetalert2.all.min.js') }}"></script>
     <link href="{{ asset('themes/dashly/assets/ext/dist/sweetalert2.min.css') }}" rel="stylesheet">
     <link rel="stylesheet" href="{{ asset('themes/dashly/assets/ext/libs/toastr.min.css') }}">

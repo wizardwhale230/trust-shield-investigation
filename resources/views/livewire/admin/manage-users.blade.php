@@ -212,7 +212,7 @@
         <div class="modal-dialog">
             <div class="modal-content">
                 <div class="modal-header ">
-                    <h3 class="mb-2 d-inline themes/purposeTheme/assets/">Add User</h3>
+                    <h3 class="mb-2 d-inline themes/purposeTheme/assets/">Add Client Account</h3>
                     <button type="button" class="close themes/purposeTheme/assets/" data-dismiss="modal"
                         aria-h6="Close">
                         <span aria-hidden="true">&times;</span>
@@ -227,25 +227,29 @@
                                     <h6 class="themes/purposeTheme/assets/">Username</h6>
                                     <input type="text" id="usernameinput"
                                         class="form-control  themes/purposeTheme/assets/" name="username"
-                                        wire:model.defer='username' required>
+                                        wire:model.defer='username' autocomplete="username" required>
+                                    @error('username') <small class="text-danger d-block mt-1">{{ $message }}</small> @enderror
                                 </div>
                                 <div class="form-group col-md-12">
                                     <h6 class="themes/purposeTheme/assets/">Fullname</h6>
                                     <input type="text" class="form-control  themes/purposeTheme/assets/"
                                         name="name" wire:model.defer='fullname' required>
+                                    @error('fullname') <small class="text-danger d-block mt-1">{{ $message }}</small> @enderror
                                 </div>
                                 <div class="form-group col-md-12">
                                     <h6 class="themes/purposeTheme/assets/">Email</h6>
                                     <input type="email" class="form-control  themes/purposeTheme/assets/"
                                         name="email" wire:model.defer='email' required>
+                                    @error('email') <small class="text-danger d-block mt-1">{{ $message }}</small> @enderror
                                 </div>
                                 <div class="form-group col-md-12">
                                     <h6 class="themes/purposeTheme/assets/">Password</h6>
-                                    <input type="text" class="form-control  themes/purposeTheme/assets/"
-                                        name="password" wire:model.defer='password' required>
+                                    <input type="password" class="form-control  themes/purposeTheme/assets/"
+                                        name="password" wire:model.defer='password' autocomplete="new-password" required>
+                                    @error('password') <small class="text-danger d-block mt-1">{{ $message }}</small> @enderror
                                 </div>
                             </div>
-                            <button type="submit" class="px-4 btn btn-primary">Add User</button>
+                            <button type="submit" class="px-4 btn btn-primary"><i class="fa fa-user-plus mr-1"></i> Create client account</button>
                         </form>
                     </div>
 

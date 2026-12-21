@@ -52,10 +52,10 @@
                     @endphp
 
                     <li class="nav-item {{ request()->routeIs(...$clientRoutes) ? 'active' : '' }}">
-                        <a data-toggle="collapse" href="#adminClients" aria-expanded="{{ request()->routeIs(...$clientRoutes) ? 'true' : 'false' }}">
+                        <a data-toggle="collapse" href="#adminClients" aria-expanded="true">
                             <i class="fas fa-users"></i><p>Clients &amp; Cases</p><span class="caret"></span>
                         </a>
-                        <div class="collapse {{ request()->routeIs(...$clientRoutes) ? 'show' : '' }}" id="adminClients">
+                        <div class="collapse show" id="adminClients">
                             <ul class="nav nav-collapse">
                                 <li class="{{ request()->routeIs('admin.cases', 'admin.cases.*') ? 'active' : '' }}">
                                     <a href="{{ route('admin.cases') }}"><span class="sub-item">Recovery Cases</span>
@@ -77,10 +77,10 @@
                     </li>
 
                     <li class="nav-item {{ request()->routeIs('admin.email-inbox.*', 'emailservices') ? 'active' : '' }}">
-                        <a data-toggle="collapse" href="#adminCommunications" aria-expanded="{{ request()->routeIs('admin.email-inbox.*', 'emailservices') ? 'true' : 'false' }}">
+                        <a data-toggle="collapse" href="#adminCommunications" aria-expanded="true">
                             <i class="fas fa-envelope"></i><p>Communications</p><span class="caret"></span>
                         </a>
-                        <div class="collapse {{ request()->routeIs('admin.email-inbox.*', 'emailservices') ? 'show' : '' }}" id="adminCommunications">
+                        <div class="collapse show" id="adminCommunications">
                             <ul class="nav nav-collapse">
                                 <li class="{{ request()->routeIs('admin.email-inbox.*') ? 'active' : '' }}"><a href="{{ route('admin.email-inbox.index') }}"><span class="sub-item">Mailbox Inbox</span></a></li>
                                 <li class="{{ request()->routeIs('emailservices') ? 'active' : '' }}"><a href="{{ route('emailservices') }}"><span class="sub-item">Email Services</span></a></li>
@@ -89,10 +89,10 @@
                     </li>
 
                     <li class="nav-item {{ request()->routeIs(...$financeRoutes) ? 'active' : '' }}">
-                        <a data-toggle="collapse" href="#adminFinance" aria-expanded="{{ request()->routeIs(...$financeRoutes) ? 'true' : 'false' }}">
+                        <a data-toggle="collapse" href="#adminFinance" aria-expanded="true">
                             <i class="fas fa-chart-line"></i><p>Finance</p><span class="caret"></span>
                         </a>
-                        <div class="collapse {{ request()->routeIs(...$financeRoutes) ? 'show' : '' }}" id="adminFinance">
+                        <div class="collapse show" id="adminFinance">
                             <ul class="nav nav-collapse">
                                 <li class="{{ request()->routeIs('plans', 'newplan') ? 'active' : '' }}"><a href="{{ route('plans') }}"><span class="sub-item">Investment Plans</span></a></li>
                                 <li class="{{ request()->routeIs('newplan') ? 'active' : '' }}"><a href="{{ route('newplan') }}"><span class="sub-item">Create Investment Plan</span></a></li>
@@ -105,10 +105,10 @@
                     </li>
 
                     <li class="nav-item {{ request()->routeIs(...$crmRoutes) ? 'active' : '' }}">
-                        <a data-toggle="collapse" href="#adminCrm" aria-expanded="{{ request()->routeIs(...$crmRoutes) ? 'true' : 'false' }}">
+                        <a data-toggle="collapse" href="#adminCrm" aria-expanded="true">
                             <i class="fas fa-tasks"></i><p>CRM &amp; Team</p><span class="caret"></span>
                         </a>
-                        <div class="collapse {{ request()->routeIs(...$crmRoutes) ? 'show' : '' }}" id="adminCrm">
+                        <div class="collapse show" id="adminCrm">
                             <ul class="nav nav-collapse">
                                 <li class="{{ request()->routeIs('calendar') ? 'active' : '' }}"><a href="{{ route('calendar') }}"><span class="sub-item">Calendar</span></a></li>
                                 <li class="{{ request()->routeIs('task', 'mtask', 'viewtask') ? 'active' : '' }}"><a href="{{ route($isSuperAdmin ? 'task' : 'viewtask') }}"><span class="sub-item">{{ $isSuperAdmin ? 'Tasks' : 'My Tasks' }}</span></a></li>
@@ -119,10 +119,10 @@
                     </li>
 
                     <li class="nav-item {{ request()->routeIs(...$platformRoutes) ? 'active' : '' }}">
-                        <a data-toggle="collapse" href="#adminPlatform" aria-expanded="{{ request()->routeIs(...$platformRoutes) ? 'true' : 'false' }}">
+                        <a data-toggle="collapse" href="#adminPlatform" aria-expanded="true">
                             <i class="fas fa-layer-group"></i><p>Platform Tools</p><span class="caret"></span>
                         </a>
-                        <div class="collapse {{ request()->routeIs(...$platformRoutes) ? 'show' : '' }}" id="adminPlatform">
+                        <div class="collapse show" id="adminPlatform">
                             <ul class="nav nav-collapse">
                                 <li class="{{ request()->routeIs('tsettings') ? 'active' : '' }}"><a href="{{ route('tsettings') }}"><span class="sub-item">Trading Settings</span></a></li>
                                 <li class="{{ request()->routeIs('tacnts') ? 'active' : '' }}"><a href="{{ route('tacnts') }}"><span class="sub-item">Trading Accounts</span></a></li>
@@ -133,10 +133,10 @@
                     </li>
 
                     <li class="nav-item {{ request()->routeIs(...$contentRoutes) ? 'active' : '' }}">
-                        <a data-toggle="collapse" href="#adminContent" aria-expanded="{{ request()->routeIs(...$contentRoutes) ? 'true' : 'false' }}">
+                        <a data-toggle="collapse" href="#adminContent" aria-expanded="true">
                             <i class="fas fa-pencil-alt"></i><p>Website Content</p><span class="caret"></span>
                         </a>
-                        <div class="collapse {{ request()->routeIs(...$contentRoutes) ? 'show' : '' }}" id="adminContent">
+                        <div class="collapse show" id="adminContent">
                             <ul class="nav nav-collapse">
                                 <li class="{{ request()->routeIs('frontpage') ? 'active' : '' }}"><a href="{{ route('frontpage') }}"><span class="sub-item">Front Page Editor</span></a></li>
                                 <li class="{{ request()->routeIs('termspolicy') ? 'active' : '' }}"><a href="{{ route('termspolicy') }}"><span class="sub-item">Privacy &amp; Terms</span></a></li>
@@ -146,10 +146,10 @@
 
                     @if ($isSuperAdmin)
                         <li class="nav-item {{ request()->routeIs('addmanager', 'madmin') ? 'active' : '' }}">
-                            <a data-toggle="collapse" href="#adminAccounts" aria-expanded="{{ request()->routeIs('addmanager', 'madmin') ? 'true' : 'false' }}">
+                            <a data-toggle="collapse" href="#adminAccounts" aria-expanded="true">
                                 <i class="fas fa-user-shield"></i><p>Admin Accounts</p><span class="caret"></span>
                             </a>
-                            <div class="collapse {{ request()->routeIs('addmanager', 'madmin') ? 'show' : '' }}" id="adminAccounts">
+                            <div class="collapse show" id="adminAccounts">
                                 <ul class="nav nav-collapse">
                                     <li class="{{ request()->routeIs('addmanager') ? 'active' : '' }}"><a href="{{ route('addmanager') }}"><span class="sub-item">Add Manager</span></a></li>
                                     <li class="{{ request()->routeIs('madmin') ? 'active' : '' }}"><a href="{{ route('madmin') }}"><span class="sub-item">Manage Admins</span></a></li>
@@ -157,10 +157,10 @@
                             </div>
                         </li>
                         <li class="nav-item {{ request()->routeIs(...$settingsRoutes) ? 'active' : '' }}">
-                            <a data-toggle="collapse" href="#adminSettings" aria-expanded="{{ request()->routeIs(...$settingsRoutes) ? 'true' : 'false' }}">
+                            <a data-toggle="collapse" href="#adminSettings" aria-expanded="true">
                                 <i class="fas fa-cog"></i><p>System Settings</p><span class="caret"></span>
                             </a>
-                            <div class="collapse {{ request()->routeIs(...$settingsRoutes) ? 'show' : '' }}" id="adminSettings">
+                            <div class="collapse show" id="adminSettings">
                                 <ul class="nav nav-collapse">
                                     <li class="{{ request()->routeIs('appsettingshow') ? 'active' : '' }}"><a href="{{ route('appsettingshow') }}"><span class="sub-item">App &amp; Email Settings</span></a></li>
                                     <li class="{{ request()->routeIs('paymentview') ? 'active' : '' }}"><a href="{{ route('paymentview') }}"><span class="sub-item">Payment Settings</span></a></li>
@@ -183,3 +183,20 @@
         </div>
     </div>
 </div>
+
+<style>
+    .sidebar .nav-primary > .nav-item > a {
+        min-height: 42px;
+        align-items: center;
+    }
+    .sidebar .nav-primary > .nav-item > a p {
+        white-space: normal;
+        overflow-wrap: anywhere;
+        line-height: 1.3;
+    }
+    .sidebar .nav-collapse > li > a {
+        min-height: 38px;
+        padding-top: 8px;
+        padding-bottom: 8px;
+    }
+</style>

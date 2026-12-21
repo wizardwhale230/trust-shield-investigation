@@ -13,7 +13,9 @@ use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Mail;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Str;
+use Throwable;
 
 class ClaimRegistrationController extends Controller
 {
@@ -46,9 +48,8 @@ class ClaimRegistrationController extends Controller
 
         $settings = Settings::where('id', 1)->first();
 
-        DB::beginTransaction();
-
         try {
+            DB::beginTransaction();
             // Create user if guest
             if ($isGuest) {
                 do {
@@ -109,7 +110,9 @@ class ClaimRegistrationController extends Controller
 
             // Send confirmation to claimant and alert to admin — transport failure must not block claim filing
             SafeMail::send(fn() => Mail::to($user->email)->send(new CaseFiled($case, $user, false)), ['case_id' => $case->id, 'user_id' => $user->id]);
-            SafeMail::send(fn() => Mail::to($settings->contact_email)->send(new CaseFiled($case, $user, true)), ['case_id' => $case->id]);
+            if ($settings && filled($settings->contact_email)) {
+                SafeMail::send(fn() => Mail::to($settings->contact_email)->send(new CaseFiled($case, $user, true)), ['case_id' => $case->id]);
+            }
 
             // Auto-login if new user
             if ($isGuest) {
@@ -119,8 +122,14 @@ class ClaimRegistrationController extends Controller
             return redirect()->route('dashboard')
                 ->with('success', 'Your case ' . $case->case_number . ' has been filed successfully. Our team will review it shortly.');
 
-        } catch (\Exception $e) {
-            DB::rollBack();
+        } catch (Throwable $e) {
+            if (DB::transactionLevel() > 0) {
+                DB::rollBack();
+            }
+            Log::error('Claim submission failed.', [
+                'exception_class' => get_class($e),
+                'message' => $e->getMessage(),
+            ]);
             return back()->withInput()->with('status', 'Something went wrong. Please try again.');
         }
     }

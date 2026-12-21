@@ -58,10 +58,8 @@ let optionTitle = document.getElementById("optionTitle");
 let optionInput = document.getElementById("optionInput");
 let optionSelected = document.getElementById("optionSelected");
 
-trademode.addEventListener("change", tradeSizeMsgs);
-optionSelected.style.display = "none";
-
 function tradeSizeMsgs() {
+    if (!trademode || !msgbox || !optionTitle || !optionSelected) return;
     if (trademode.value == "none") {
         optionSelected.style.display = "none";
 
@@ -99,4 +97,8 @@ function tradeSizeMsgs() {
             "If expression is set, then trade volume will be calculated using a user-defined expression. Note, that expression trade size scaling mode is intended for advanced users and we DO NOT RECOMMEND using it unless you understand what are you doing, as mistakes in expression can result in loss. Math.js expression will be used to calculate trade volume (see https://mathjs.org/docs/expressions/syntax.html). Following variables are available in expression scope: providerVolume - provider signal trade size; providerTradeAmount - provider signal trade value in trade copier base curency; multiplier - subscription multiplier value; providerBalance - provider balance value in trade copier base currency; balance - subscriber balance value in trade copier base currency; quoteOrOpenPrice - current asset price (for market orders) or open price (for pending orders) on subscriber side; tickValue - current asset tick value on subscriber side expressed in trade copier base currency; tickSize - tick size on subscriber side; providerScaledVolume - provider trade volume multiplied by provider contract size; contractSize - subscriber contract size; providerStopLoss - provider signal stop loss price; providerTakeProfit - provider signal take profit price; accountCurrencyExchangeRate - subscriber exchange rate of account currency to trade copier base currency";
     }
 }
-tradeSizeMsgs();
+if (trademode && msgbox && optionTitle && optionSelected) {
+    trademode.addEventListener("change", tradeSizeMsgs);
+    optionSelected.style.display = "none";
+    tradeSizeMsgs();
+}
